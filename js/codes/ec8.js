@@ -1,4 +1,5 @@
-/* EN 1998-1:2004 (Eurocode 8), lateral force method (4.3.3.2). Recommended values; national annexes may differ. */
+/* EN 1998-1:2004 (Eurocode 8), lateral force method (4.3.3.2). Recommended values; national annexes may differ.
+   Checked against the standard: Tables 3.1-3.3, Eqs. 3.13-3.16, β, γI (4.2.5), Eqs. 4.5-4.6 and λ, q (Tables 5.1, 6.2, 8.1, αu/α1 of 5.2.2.2), drift (4.4.3.2). */
 SCC.codes = SCC.codes || {};
 SCC.codes.ec8 = {
   key: 'ec8',
@@ -63,6 +64,8 @@ SCC.codes.ec8 = {
       ['Design V/W = Sd(T1) λ', SCC.util.fmt(res.VW), 'Eq. 4.5']
     ];
     if (T > Math.min(4 * TC, 2.0)) res.notes.push('Eurocode 8 permits the lateral force method only when T1 ≤ min(4TC, 2.0 s) (4.3.3.2.1); here T1 = ' + T.toFixed(2) + ' s.');
+    if (!b.Tan && b.hn > 40) res.notes.push('Eurocode 8: Eq. 4.6 for T1 applies to buildings up to 40 m high (4.3.3.2.2(3)); this building is ' + b.hn + ' m, so enter an analysis period.');
+    if (/wall|dual/.test(b.sys)) res.notes.push('Eurocode 8: for wall and wall-equivalent dual systems q = q0·kw (5.2.2.2); the tool takes kw = 1, which needs a wall aspect ratio hw/lw of 2 or more.');
     res.notes.push('Eurocode 8: agR comes from the national annex hazard map; S, TB, TC, TD, β and γI are the EN 1998-1 recommended values.');
     var Ts = SCC.util.periods();
     res.spec = Ts.map(function (t) { return [t, Se(t)]; });

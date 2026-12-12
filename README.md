@@ -12,7 +12,7 @@ A static web page that compares the equivalent static (lateral force) base shear
 
 For each code the page shows the design-level elastic spectrum, the *V/W* curve against period with the code's lower and upper limits, a clause-by-clause calculation table, the vertical distribution of base shear (in kN if a seismic weight is given), a period-based drift estimate against each code's limit, CSV export and a shareable link that stores every input. An elevation sketch of the chosen system (moment frame, concentric, eccentric or buckling-restrained braces, walls, dual or light timber) shows the storey forces of the selected code.
 
-Ten generic systems are mapped to each code's own factors (R, Rd and Ro, q, μ, period formula). The ASCE 7-22 parts are checked against the standard; see the page's *Method* section for what remains to check in the other codes.
+Ten generic systems are mapped to each code's own factors (R, Rd and Ro, q, μ, period formula). All five codes are checked clause by clause against the standards themselves (ASCE 7-22, NBC 2025, NZS 1170.5:2004 with Amendment 1, IS 1893 (Part 1):2016 and EN 1998-1:2004); the page's *Method* section lists what was checked and what the tool simplifies.
 
 **For teaching and comparison only. Not a design tool.** The *Method, sources and limits* section of the page lists the values still to be checked against each code.
 

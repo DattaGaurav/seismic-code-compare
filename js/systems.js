@@ -47,7 +47,7 @@ SCC.systems = [
     is:   { label: 'Ductile RC structural walls (Table 9)', R: 4.0, period: 'other' },
     nbcc: { label: 'Concrete ductile shear walls', Rd: 3.5, Ro: 1.6, period: 'wall' },
     asce: { label: 'Special RC shear walls, building frame', R: 6, Cd: 5, Om: 2.5, Ct: 0.0488, x: 0.75 },
-    ec8:  { label: 'RC uncoupled walls, DCH (q = 4.0 x 1.1)', q: 4.4, Ct: 0.05 },
+    ec8:  { label: 'RC uncoupled walls, DCH (q = 4.0 x 1.1, kw = 1)', q: 4.4, Ct: 0.05 },
     nzs:  { label: 'Ductile RC walls', mu: 4.0, Ct: 0.05 }
   },
   {
@@ -55,7 +55,7 @@ SCC.systems = [
     is:   { label: 'Dual: ductile RC walls with SMRF (Table 9)', R: 5.0, period: 'other' },
     nbcc: { label: 'Concrete ductile shear walls; Mv row: wall-frame systems', Rd: 3.5, Ro: 1.6, period: 'wall', mv: 'wall' },
     asce: { label: 'Dual: special RC shear walls with special moment frames (D3)', R: 7, Cd: 5.5, Om: 2.5, Ct: 0.0488, x: 0.75 },
-    ec8:  { label: 'RC dual, frame-equivalent, DCH (q = 4.5 x 1.2)', q: 5.4, Ct: 0.05 },
+    ec8:  { label: 'RC dual, wall-equivalent, DCH (q = 4.5 x 1.2, kw = 1)', q: 5.4, Ct: 0.05 },
     nzs:  { label: 'Ductile dual system', mu: 4.0, Ct: 0.05 }
   },
   {
@@ -79,7 +79,7 @@ SCC.systems = [
     is:   null,
     nbcc: { label: 'Wood nailed shear walls with wood-based panels', Rd: 3.0, Ro: 1.7, period: 'wall' },
     asce: { label: 'Light-frame wood walls with wood structural panels, bearing wall (A16)', R: 6.5, Cd: 4, Om: 3, Ct: 0.0488, x: 0.75 },
-    ec8:  { label: 'Timber nailed wall panels (check EN 1998-1 Table 8.1)', q: 3.0, Ct: 0.05 },
+    ec8:  { label: 'Timber nailed wall panels with nailed diaphragms, DCH (Table 8.1)', q: 5.0, Ct: 0.05 },
     nzs:  { label: 'Light timber framing', mu: 3.0, Ct: 0.05 }
   }
 ];
@@ -93,7 +93,7 @@ SCC.systemById = function (id) {
 SCC.importance = {
   low:       { is: 1.0, nbcc: 0.8, asceRC: 'I',   asceIe: 1.0,  ec8: 0.8, nzsIL: 1, nzsRu: 0.5 },
   normal:    { is: 1.0, nbcc: 1.0, asceRC: 'II',  asceIe: 1.0,  ec8: 1.0, nzsIL: 2, nzsRu: 1.0 },
-  high:      { is: 1.2, nbcc: 1.3, asceRC: 'III', asceIe: 1.25, ec8: 1.2, nzsIL: 3, nzsRu: 1.3 },
+  high:      { is: 1.5, nbcc: 1.3, asceRC: 'III', asceIe: 1.25, ec8: 1.2, nzsIL: 3, nzsRu: 1.3 },
   essential: { is: 1.5, nbcc: 1.5, asceRC: 'IV',  asceIe: 1.5,  ec8: 1.4, nzsIL: 4, nzsRu: 1.8 }
 };
 

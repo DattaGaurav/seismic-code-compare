@@ -43,7 +43,7 @@ SCC.building.driftRules = {
   nbcc2025: { amp: function (c) { return (+c.Rd) * (+c.Ro) / (+c.IE); }, ampTxt: 'RdRo/IE', limit: function (c) { return +c.IE >= 1.5 ? 0.01 : +c.IE >= 1.3 ? 0.02 : 0.025; }, ref: '4.1.8.13.(2), (3)' },
   asce:     { amp: function (c) { return (+c.Cd || 5) / (+c.Ie); }, ampTxt: 'Cd/Ie', limit: function (c) { return c.rc === 'IV' ? 0.010 : c.rc === 'III' ? 0.015 : 0.020; }, ref: '12.8.6, Table 12.12-1' },
   nzs:      { amp: function (c, b) { var kd = [1, 1, 0.97, 0.94, 0.91, 0.88][Math.min(b.N, 6)] || 0.85, h = b.hn, kdm = h < 15 ? 1.2 : h <= 30 ? 1.2 + 0.02 * (h - 15) : 1.5; return kd * (+c.mu) * kdm; }, ampTxt: 'kd·μ·kdm', limit: function () { return 0.025; }, ref: '6.2.3, 7.2.1.1, 7.3.1.1, 7.5.1' },
-  ec8:      { amp: function (c) { return (+c.q) * 0.5; }, ampTxt: 'q·ν (ν = 0.5)', limit: function () { return 0.0075; }, ref: '4.3.4, 4.4.3.2(b)' }
+  ec8:      { amp: function (c) { return (+c.q) * (+c.gI > 1 ? 0.4 : 0.5); }, ampTxt: 'q·ν (ν = 0.5, or 0.4 for classes III, IV)', limit: function () { return 0.0075; }, ref: '4.3.4, 4.4.3.2(1)(b), (2)' }
 };
 SCC.building.drift = function (r, b, cs) {
   var rule = this.driftRules[r.id];

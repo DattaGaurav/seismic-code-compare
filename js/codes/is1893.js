@@ -1,4 +1,5 @@
-/* IS 1893 (Part 1):2016, equivalent static method (Clause 7.6). */
+/* IS 1893 (Part 1):2016, equivalent static method (Clause 7.6). Checked against the standard: Z (Table 3), Sa/g (6.4.2a),
+   (VB)min (Table 7), I (Table 8), R (Table 9), Ta (7.6.2), Annex E zones of the presets, drift limit (7.11.1). */
 SCC.codes = SCC.codes || {};
 SCC.codes.is = {
   key: 'is',
@@ -6,7 +7,7 @@ SCC.codes.is = {
   color: '#800000',
   latlon: false,
   zones: { II: 0.10, III: 0.16, IV: 0.24, V: 0.36 },
-  /* Annex E town list (a few). Check against your copy of the code. */
+  /* Annex E zones (checked). */
   presets: [
     { name: 'Delhi', v: { zone: 'IV' } }, { name: 'Mumbai', v: { zone: 'III' } }, { name: 'Chennai', v: { zone: 'III' } },
     { name: 'Kolkata', v: { zone: 'III' } }, { name: 'Bengaluru', v: { zone: 'II' } }, { name: 'Hyderabad', v: { zone: 'II' } },
@@ -73,6 +74,8 @@ SCC.codes.is = {
     var Ts = SCC.util.periods();
     res.spec = Ts.map(function (t) { return [t, (Z / 2) * I * self.SaG(t, cs.soil, true)]; });
     res.vw = Ts.map(function (t) { return [t, Ah(t)]; });
+    if (cs.per === 'other' && /wall|dual/.test(b.sys)) res.notes.push('IS 1893: for buildings with RC structural walls, 7.6.2(b) gives Ta = 0.075h^0.75/√Aw but not less than 0.09h/√d; the tool uses the lower bound 0.09h/√d (Aw not entered), which gives a higher Sa/g.');
+    if (b.sys === 'rc-imrf' && cs.zone !== 'II') res.notes.push('IS 1893 Table 9, Note 1: RC and steel OMRFs are not allowed in Zones III, IV and V.');
     if (b.Tan) res.notes.push('IS 1893 places no upper cap on an analysis period for the static method; the analysis period is used directly.');
     return [res];
   }
