@@ -80,7 +80,7 @@ SCC.systems = [
     nbcc: { label: 'Wood nailed shear walls with wood-based panels', Rd: 3.0, Ro: 1.7, period: 'wall' },
     asce: { label: 'Light-frame wood walls with wood structural panels, bearing wall (A16)', R: 6.5, Cd: 4, Om: 3, Ct: 0.0488, x: 0.75 },
     ec8:  { label: 'Timber nailed wall panels with nailed diaphragms, DCH (Table 8.1)', q: 5.0, Ct: 0.05 },
-    nzs:  { label: 'Light timber framing (μ not checked: NZS AS 1720.1:2022 or NZS 3603 needed)', mu: 3.0, Ct: 0.05 }
+    nzs:  { label: 'Light timber framing: μ not checked (NZS 3604 is prescriptive and gives no μ; NZS AS 1720.1:2022 ZZ9 or NZS 3603 needed)', mu: 3.0, Ct: 0.05 }
   }
 ];
 
