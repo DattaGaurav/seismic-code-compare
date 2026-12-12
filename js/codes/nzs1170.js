@@ -1,0 +1,87 @@
+/* NZS 1170.5:2004 (with amendments), equivalent static method (Clause 6.2), ultimate limit state. */
+SCC.codes = SCC.codes || {};
+SCC.codes.nzs = {
+  key: 'nzs',
+  title: 'NZS 1170.5:2004, New Zealand',
+  color: '#E7B800',
+  latlon: false,
+  /* Hazard factor Z, Table 3.3 (a few towns). Check against your copy of the code and its amendments. */
+  presets: [
+    { name: 'Auckland', v: { Z: 0.13 } }, { name: 'Hamilton', v: { Z: 0.16 } }, { name: 'Tauranga', v: { Z: 0.20 } },
+    { name: 'Rotorua', v: { Z: 0.24 } }, { name: 'Gisborne', v: { Z: 0.36 } }, { name: 'Napier', v: { Z: 0.38 } },
+    { name: 'Palmerston North', v: { Z: 0.38 } }, { name: 'Wellington', v: { Z: 0.40 } }, { name: 'Nelson', v: { Z: 0.27 } },
+    { name: 'Christchurch', v: { Z: 0.30 } }, { name: 'Queenstown', v: { Z: 0.32 } }, { name: 'Dunedin', v: { Z: 0.13 } }
+  ],
+  fields: function (b) {
+    var s = SCC.systemById(b.sys).nzs, imp = SCC.importance[b.imp];
+    return [
+      { id: 'Z', label: 'Hazard factor, Z (Table 3.3)', type: 'number', step: 0.01, value: 0.40 },
+      { id: 'site', label: 'Site subsoil class (3.1.3)', type: 'select', options: [['A', 'A: strong rock'], ['B', 'B: rock'], ['C', 'C: shallow soil'], ['D', 'D: deep or soft soil'], ['E', 'E: very soft soil']], value: SCC.siteFromVs.nzs(b.vs), site: true },
+      { id: 'Ru', label: 'Return period factor, Ru (Table 3.5), IL' + imp.nzsIL, type: 'number', step: 0.1, value: imp.nzsRu, imp: true },
+      { id: 'N', label: 'Near-fault factor, N(T,D) (3.1.6)', type: 'number', step: 0.05, value: 1.0 },
+      { id: 'mu', label: 'Structural ductility factor, μ', type: 'number', step: 0.25, value: s.mu, sys: true },
+      { id: 'Ct', label: 'Period estimate T = Ct hn^0.75, Ct', type: 'number', step: 0.005, value: s.Ct, sys: true }
+    ];
+  },
+  /** Spectral shape factor Ch(T), Table 3.1, equivalent static method column at T = 0. */
+  Ch: function (T, c) {
+    if (c === 'A' || c === 'B') {
+      if (T < 0.1) return 2.35; if (T < 0.3) return 2.35;
+      if (T < 1.5) return 1.60 * Math.pow(0.5 / T, 0.75);
+      if (T < 3.0) return 1.05 / T; return 3.15 / (T * T);
+    }
+    if (c === 'C') {
+      if (T < 0.3) return 2.93;
+      if (T < 1.5) return 2.0 * Math.pow(0.5 / T, 0.75);
+      if (T < 3.0) return 1.32 / T; return 3.96 / (T * T);
+    }
+    if (c === 'D') {
+      if (T < 0.56) return 3.0;
+      if (T < 1.5) return 2.4 * Math.pow(0.75 / T, 0.75);
+      if (T < 3.0) return 2.14 / T; return 6.42 / (T * T);
+    }
+    // E
+    if (T < 1.0) return 3.0;
+    if (T < 1.5) return 3.0 / Math.pow(T, 0.75);
+    if (T < 3.0) return 3.32 / T; return 9.96 / (T * T);
+  },
+  kmu: function (T, mu, c) {
+    var t = Math.max(T, 0.4); // 5.2.1.1: T1 not less than 0.4 s when finding kμ for the ESM
+    if (c === 'E') return (t >= 1.0 || mu < 1.5) ? mu : (mu - 1.5) * t + 1.5;
+    return t >= 0.7 ? mu : (mu - 1) * t / 0.7 + 1;
+  },
+  Sp: function (mu) { return mu >= 2 ? 0.7 : 1.3 - 0.3 * mu; },
+  compute: function (b, cs) {
+    var res = { id: 'nzs', name: 'NZS 1170.5', color: this.color, rows: [], notes: [] };
+    var self = this, Z = +cs.Z, Ru = +cs.Ru, N = +cs.N, mu = +cs.mu, c = cs.site;
+    var ZR = Math.min(Z * Ru, 0.7);
+    var Ta = (+cs.Ct) * Math.pow(b.hn, 0.75);
+    var T = b.Tan ? b.Tan : Ta;
+    var Sp = this.Sp(mu);
+    var cmin = Math.max((Z / 20 + 0.02) * Ru, 0.03 * Ru);
+    function C(t) { return self.Ch(t, c) * ZR * N; }
+    function Cd(t) { return Math.max(C(t) * Sp / self.kmu(t, mu, c), cmin); }
+    var calc = C(T) * Sp / this.kmu(T, mu, c);
+    res.T = T; res.Ta = Ta;
+    res.VW = Math.max(calc, cmin);
+    res.govern = calc >= cmin ? 'calculated' : 'minimum (Eq. 5.2(2))';
+    res.hazard = 'Z = ' + Z.toFixed(2) + ', Ru = ' + Ru + ' (500-yr basis)';
+    res.rows = [
+      ['Hazard factor Z; Z·Ru (≤ 0.7)', Z.toFixed(2) + '; ' + ZR.toFixed(3), 'Table 3.3, 3.1.1'],
+      ['Site subsoil class', c, '3.1.3'],
+      ['Period estimate, Ct hn^0.75 (s)', SCC.util.fmt(Ta, 3), 'not a code formula'],
+      ['Design period, T1 (s)', SCC.util.fmt(T, 3), b.Tan ? 'from analysis' : 'estimate'],
+      ['Spectral shape, Ch(T1)', SCC.util.fmt(this.Ch(T, c), 3), 'Table 3.1'],
+      ['Elastic C(T1) = Ch Z Ru N', SCC.util.fmt(C(T)), 'Eq. 3.1(1)'],
+      ['μ; kμ; Sp', mu + '; ' + SCC.util.fmt(this.kmu(T, mu, c), 3) + '; ' + SCC.util.fmt(Sp, 2), '5.2.1.1, 4.4'],
+      ['Calculated Cd = C Sp/kμ', SCC.util.fmt(calc), 'Eq. 5.2(1)'],
+      ['Minimum Cd', SCC.util.fmt(cmin), 'Eq. 5.2(2)'],
+      ['Design V/W = Cd(T1)', SCC.util.fmt(res.VW), '6.2.1']
+    ];
+    if (!b.Tan) res.notes.push('NZS 1170.5 takes T1 from analysis (Rayleigh method, 4.1.2.1). The estimate Ct·hn^0.75 is only a placeholder: enter an analysis period for a real comparison.');
+    var Ts = SCC.util.periods();
+    res.spec = Ts.map(function (t) { return [t, C(t)]; });
+    res.vw = Ts.map(function (t) { return [t, Cd(t)]; });
+    return [res];
+  }
+};

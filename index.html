@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seismic Code Compare: equivalent static base shear across six codes</title>
+<meta name="description" content="Side-by-side design spectra and equivalent static base shear for IS 1893, NBCC 2020 and 2025, ASCE 7-22, NZS 1170.5 and Eurocode 8, with live NRCan and USGS hazard.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Seismic Code Compare</h1>
+    <p class="lede">One building, six seismic codes. Design spectra and equivalent static base shear coefficient <i>V/W</i> for
+      IS 1893 (Part 1):2016, NBCC 2020, NBCC 2025, ASCE 7-22, NZS 1170.5:2004 and EN 1998-1:2004, side by side.
+      US hazard is read live from the USGS at any latitude and longitude; Canadian hazard comes from Natural Resources Canada values for 112 cities, taking the nearest city to the chosen point.</p>
+    <nav class="steps">
+      <a href="#building"><b>1</b> Building</a>
+      <a href="#codes"><b>2</b> Codes and sites</a>
+      <a href="#results"><b>3</b> Results</a>
+      <a href="#method"><b>4</b> Method and limits</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="building" class="panel">
+  <h2>1. Building</h2>
+  <p class="hint">The structure is defined once. Each code maps the generic system, importance and site to its own factors, shown in the code cards below, where any factor can be overridden.</p>
+  <div class="grid4">
+    <label>Structural system
+      <select id="sys"></select>
+    </label>
+    <label>Importance
+      <select id="imp">
+        <option value="low">Low (minor storage, farm)</option>
+        <option value="normal" selected>Normal (offices, housing)</option>
+        <option value="high">High (schools, assembly)</option>
+        <option value="essential">Essential (hospitals, post-disaster)</option>
+      </select>
+    </label>
+    <label>Height above base, <i>h</i><sub>n</sub> (m)
+      <input id="hn" type="number" min="1" max="300" step="0.5" value="30">
+    </label>
+    <label>Number of storeys, <i>N</i>
+      <input id="nst" type="number" min="1" max="100" step="1" value="10">
+    </label>
+    <label>Plan dimension along the load, <i>d</i> (m)
+      <input id="dplan" type="number" min="1" max="500" step="0.5" value="40">
+      <small>Used by IS 1893 for non-frame systems (0.09 <i>h</i>/&radic;<i>d</i>).</small>
+    </label>
+    <label>Site shear-wave velocity, <i>V</i><sub>s30</sub> (m/s)
+      <input id="vs30" type="number" min="100" max="3000" step="10" value="450">
+      <small>Sets each code's site class; override per code below.</small>
+    </label>
+    <label>Period from analysis, <i>T</i> (s)
+      <input id="tan" type="number" min="0" max="10" step="0.01" placeholder="blank = empirical">
+      <small>Capped by each code's upper limit where one applies.</small>
+    </label>
+    <label>Spectrum period axis
+      <select id="xaxis"><option value="lin">Linear</option><option value="log">Logarithmic</option></select>
+    </label>
+  </div>
+</section>
+
+<section id="codes" class="panel">
+  <h2>2. Codes and sites</h2>
+  <p class="hint">Tick the codes to compare. ASCE 7-22 hazard is fetched live for the latitude and longitude you give, and NBCC hazard is taken from the nearest of 112 tabulated Canadian cities; click <b>Pick on map</b> then click the map. IS 1893, NZS 1170.5 and Eurocode 8 use a zone, a hazard factor or a reference acceleration that you enter (presets are given for a few cities; check them against the code).</p>
+  <div class="mapbox">
+    <div id="map" aria-label="Site map"></div>
+    <p class="maphint" id="maphint">Map: click <b>Pick on map</b> on a card to place that code's site.</p>
+  </div>
+  <div id="cards" class="cards"></div>
+</section>
+
+<section id="results" class="panel">
+  <h2>3. Results</h2>
+  <div id="summary" class="summary"></div>
+  <div class="charts">
+    <figure>
+      <div id="chartSpec" class="chart"></div>
+      <figcaption><b>Figure 1.</b> Elastic design spectra (5% damping) that each code applies at its design hazard level, including site and importance factors and before ductility reduction. NBCC: S(T)&middot;<i>I</i><sub>E</sub> at 2% in 50 years; ASCE 7-22: two-period design spectrum (2/3 of MCE<sub>R</sub>) times <i>I</i><sub>e</sub>; IS 1893: (<i>Z</i>/2)&middot;<i>I</i>&middot;<i>S</i><sub>a</sub>/<i>g</i>; NZS 1170.5: <i>C</i>(<i>T</i>) with return period factor; Eurocode 8: <i>S</i><sub>e</sub>(<i>T</i>) with &gamma;<sub>I</sub>. The vertical line marks each code's design period.</figcaption>
+    </figure>
+    <figure>
+      <div id="chartVW" class="chart"></div>
+      <figcaption><b>Figure 2.</b> Design base shear coefficient <i>V/W</i> that each code would give if the building's period were <i>T</i>, including ductility reduction and the code's lower and upper limits. Markers show the value at each code's design period.</figcaption>
+    </figure>
+  </div>
+  <div class="tablebar">
+    <h3>Calculation details</h3>
+    <div>
+      <button id="btnCopyLink" type="button">Copy link to this case</button>
+      <button id="btnCsvSummary" type="button">Download summary CSV</button>
+      <button id="btnCsvCurves" type="button">Download curves CSV</button>
+    </div>
+  </div>
+  <div id="details" class="details"></div>
+</section>
+
+<section id="method" class="panel prose">
+  <h2>4. Method, sources and limits</h2>
+  <div id="methodText"></div>
+</section>
+
+</main>
+
+<footer class="wrap foot">
+  <p><b>For teaching and comparison only.</b> This tool is not a design tool. Confirm every hazard value, factor and limit against the current edition of the code, its national annex or amendments, and the authority having jurisdiction. Hazard values: <a href="https://www.earthquakescanada.nrcan.gc.ca/hazard-alea/interpolat/nbc2020-cnb2020-en.php">Natural Resources Canada</a> and <a href="https://earthquake.usgs.gov/ws/designmaps/asce7-22.html">USGS Seismic Design Web Services</a>. Map data &copy; OpenStreetMap contributors.</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="js/util.js?v=2"></script>
+<script src="js/chart.js?v=2"></script>
+<script src="js/systems.js?v=2"></script>
+<script src="js/codes/is1893.js?v=2"></script>
+<script src="data/nbcc_locations.js?v=2"></script>
+<script src="js/codes/nbcc.js?v=2"></script>
+<script src="js/codes/asce722.js?v=2"></script>
+<script src="js/codes/nzs1170.js?v=2"></script>
+<script src="js/codes/ec8.js?v=2"></script>
+<script src="js/method.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
+</body>
+</html>

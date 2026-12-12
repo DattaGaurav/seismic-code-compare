@@ -1,0 +1,38 @@
+/* Text of the Method section. Kept apart from the logic so it is easy to edit. */
+SCC.methodHtml = [
+'<p>Each code is applied in its own terms: its own hazard level, site factors, importance factor, period formula, ductility reduction and limits. The comparison is therefore of the <b>design base shear coefficient</b> each code would require for the same building, not of the ground motion alone. Hazard levels differ: NBCC uses 2% in 50 years (2475-year return); ASCE 7-22 uses 2/3 of the risk-targeted MCE<sub>R</sub>; IS 1893 uses the design basis earthquake (Z/2); NZS 1170.5 and Eurocode 8 use a 500-year and a 475-year return period for normal buildings.</p>',
+
+'<h3>Hazard sources</h3>',
+'<table class="dt"><thead><tr><th>Code</th><th style="text-align:left">Hazard input</th><th style="text-align:left">Source</th></tr></thead><tbody>',
+'<tr><td>NBCC 2020, NBCC 2025</td><td class="ref">Sa(0.2) to Sa(10.0), PGA, 2% in 50 years, for site designation XA to XE</td><td class="ref">Natural Resources Canada CanadaSHM6 GraphQL service, queried for 112 Canadian cities (approximate city-centre coordinates) by tools/fetch_nbcc.py and bundled as data/nbcc_locations.js; the nearest city to the chosen point is used. Browsers cannot call the service directly because its responses carry two Access-Control-Allow-Origin headers; the page tries it first and falls back to the table. For another site, take values from the NRCan tool.</td></tr>',
+'<tr><td>ASCE 7-22</td><td class="ref">SS, S1, SDS, SD1, TL, multi-period spectra for the site class and risk category</td><td class="ref">USGS Seismic Design Web Services, ASCE 7-22 endpoint, read live</td></tr>',
+'<tr><td>IS 1893 (Part 1):2016</td><td class="ref">Zone II to V, Z from Table 3</td><td class="ref">Entered by the user; presets from Annex E</td></tr>',
+'<tr><td>NZS 1170.5:2004</td><td class="ref">Hazard factor Z</td><td class="ref">Entered by the user; presets from Table 3.3</td></tr>',
+'<tr><td>EN 1998-1:2004</td><td class="ref">Reference PGA agR on ground type A</td><td class="ref">Entered by the user from the national annex map</td></tr>',
+'</tbody></table>',
+
+'<h3>Base shear coefficient by code</h3>',
+'<table class="dt"><thead><tr><th>Code</th><th style="text-align:left">Design V/W</th><th style="text-align:left">Lower and upper limits</th><th style="text-align:left">Empirical period</th></tr></thead><tbody>',
+'<tr><td>IS 1893:2016</td><td class="ref">Ah = (Z/2)(I/R)(Sa/g), Sa/g from 6.4.2 for the static method (2.5 up to the corner period)</td><td class="ref">Minimum Ah from Table 7 (7.2.2)</td><td class="ref">0.075, 0.080 or 0.085 h<sup>0.75</sup> for MRFs; 0.09 h/√d otherwise (7.6.2)</td></tr>',
+'<tr><td>NBCC 2020, 2025</td><td class="ref">S(Ta) Mv IE/(Rd Ro), S(T) linearly interpolated (4.1.8.4.(6))</td><td class="ref">Lower: S(2.0) or S(4.0); upper for Rd ≥ 1.5: max(2/3 S(0.2), S(0.5)) (4.1.8.11.(2))</td><td class="ref">0.085 or 0.075 hn<sup>0.75</sup>, 0.1N, 0.025 hn, 0.05 hn<sup>0.75</sup>; analysis period capped at 1.5Ta or 2.0Ta</td></tr>',
+'<tr><td>ASCE 7-22</td><td class="ref">Cs = SDS/(R/Ie), Eq. 12.8-2</td><td class="ref">Upper: Eqs. 12.8-3, 12.8-4; lower: Eqs. 12.8-5, 12.8-6</td><td class="ref">Ct hn<sup>x</sup> (Table 12.8-2, metric Ct); analysis period capped at Cu Ta</td></tr>',
+'<tr><td>NZS 1170.5</td><td class="ref">Cd = C(T1) Sp/kμ, C(T) = Ch(T) Z Ru N (Eq. 5.2(1))</td><td class="ref">Lower: (Z/20 + 0.02)Ru, not less than 0.03Ru (Eq. 5.2(2)); Z·Ru ≤ 0.7</td><td class="ref">None in the standard; enter an analysis period</td></tr>',
+'<tr><td>Eurocode 8</td><td class="ref">Fb/W = Sd(T1) λ (Eq. 4.5)</td><td class="ref">Lower bound β·ag with β = 0.2</td><td class="ref">Ct H<sup>0.75</sup> (Eq. 4.6)</td></tr>',
+'</tbody></table>',
+
+'<h3>Values to check against your copy of each code</h3>',
+'<p class="verify">The following were entered from the published equations and tables and have not yet been checked line by line against the standards. Confirm them before relying on any result.</p>',
+'<ul>',
+'<li>IS 1893:2016: minimum Ah of Table 7 (0.7%, 1.1%, 1.6%, 2.4% by zone); R values of Table 9; the zone of each preset town (Annex E).</li>',
+'<li>NBCC: Mv and J are not tabulated in the tool. Mv is a user input (default 1.0); read it from Table 4.1.8.11 for long periods or a high S(0.2)/S(5.0) ratio. Rd and Ro per system from Table 4.1.8.9. The Article 4.1.8.10 restrictions are not checked.</li>',
+'<li>ASCE 7-22: the Cs equations use the SDS and SD1 returned by the USGS service; the multi-period spectrum is plotted for reference only. R, Ct and x per system from Tables 12.2-1 and 12.8-2; Cu from Table 12.8-1.</li>',
+'<li>NZS 1170.5: spectral shape factors Ch(T) of Table 3.1, Sp and kμ expressions, the Z of each preset town (Table 3.3) and the return period factors. NZS 1170.5:2004 is being replaced by TS 1170.5:2025, which is not implemented.</li>',
+'<li>Eurocode 8: recommended values of EN 1998-1:2004 are used; national annexes may change S, TB, TC, TD, β, γI and q. The q values per system are typical DCH values including αu/α1.</li>',
+'</ul>',
+
+'<h3>Site class mapping from Vs30</h3>',
+'<p>One Vs30 sets a default class in every code: NBCC XA ≥ 1500, XB ≥ 760, XC ≥ 360, XD ≥ 180 m/s; ASCE 7-22 Table 20.2-1 (A to E with BC, CD, DE); Eurocode 8 A &gt; 800, B ≥ 360, C ≥ 180 m/s; IS 1893 soil type I ≥ 360, II ≥ 180 m/s (IS 1893 classifies by SPT N, so this is approximate); NZS 1170.5 classes by Vs30 are approximate because the standard also uses soil depth and period. Change the class in any card to override.</p>',
+
+'<h3>Limits</h3>',
+'<p>The tool covers the equivalent static (lateral force) procedure only: no irregularity checks, no torsion, no vertical distribution of forces, no drift, no P-delta, no applicability limits beyond the notes shown. It is meant for teaching and for comparing codes, not for design.</p>'
+].join('');

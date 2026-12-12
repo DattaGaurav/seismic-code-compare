@@ -1,0 +1,56 @@
+# Seismic Code Compare
+
+A static web page that compares the equivalent static (lateral force) base shear coefficient *V/W* for one building under six seismic codes:
+
+| Code | Hazard input |
+|---|---|
+| IS 1893 (Part 1):2016, India | Zone II to V (user entered, presets for a few towns) |
+| NBCC 2020 and NBCC 2025, Canada | NRCan CanadaSHM6 values, 2% in 50 years, site designations XA to XE, for 112 cities |
+| ASCE 7-22, United States | Read live from the USGS Seismic Design Web Services at any latitude and longitude |
+| NZS 1170.5:2004, New Zealand | Hazard factor Z (user entered, presets for a few towns) |
+| EN 1998-1:2004 (Eurocode 8) | Reference PGA agR from the national annex (user entered) |
+
+For each code the page shows the design-level elastic spectrum, the *V/W* curve against period with the code's lower and upper limits, a clause-by-clause calculation table, CSV export and a shareable link that stores every input.
+
+**For teaching and comparison only. Not a design tool.** The *Method, sources and limits* section of the page lists the values still to be checked against each code.
+
+## Run locally
+
+No build step. Serve the folder with any static server, for example:
+
+```
+python -m http.server 8765
+```
+
+then open http://localhost:8765.
+
+## Host on GitHub Pages
+
+Push the folder to a GitHub repository, then in the repository go to Settings, Pages, choose *Deploy from a branch*, branch `main`, folder `/ (root)`. The site appears at `https://<user>.github.io/<repo>/`.
+
+## Canadian hazard table
+
+Browsers cannot call the NRCan GraphQL service directly: its responses carry two `Access-Control-Allow-Origin` headers, which browsers reject. The page tries the live service first and otherwise uses `data/nbcc_locations.js`, built by:
+
+```
+python tools/fetch_nbcc.py
+```
+
+Edit the `CITIES` list in that script to add locations, then run it again. Coordinates are approximate city centres, not the NBCC Table C-3 points.
+
+## Files
+
+- `index.html`: page structure
+- `css/style.css`: styling
+- `js/util.js`, `js/chart.js`: helpers and the SVG chart
+- `js/systems.js`: generic structural systems and how each code classifies them (R, Rd/Ro, q, mu, period formula)
+- `js/codes/*.js`: one module per code (hazard, spectrum, base shear, limits)
+- `js/method.js`: text of the method section
+- `js/app.js`: page logic, map, sharing, CSV export
+- `data/nbcc_locations.js`, `tools/fetch_nbcc.py`: Canadian hazard table and the script that builds it
+
+## Sources
+
+- Natural Resources Canada, 2025–2020 National Building Code of Canada Seismic Hazard Tool and its GraphQL API: https://www.earthquakescanada.nrcan.gc.ca/hazard-alea/interpolat/nbc2020-cnb2020-en.php
+- USGS Seismic Design Web Services, ASCE 7-22: https://earthquake.usgs.gov/ws/designmaps/asce7-22.html
+- Map tiles: OpenStreetMap contributors, via Leaflet
