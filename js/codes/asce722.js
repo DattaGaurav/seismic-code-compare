@@ -1,3 +1,4 @@
+/* © 2026 Gaurav Datta, PhD. All rights reserved. This tool is provided for educational use; the source code may not be copied, modified or redistributed without written permission. */
 /* ASCE/SEI 7-22, Equivalent Lateral Force procedure (Section 12.8).
    Hazard: USGS Seismic Design Web Services, ASCE 7-22 endpoint. */
 SCC.codes = SCC.codes || {};

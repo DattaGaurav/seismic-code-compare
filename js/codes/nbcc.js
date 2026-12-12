@@ -1,3 +1,4 @@
+/* © 2026 Gaurav Datta, PhD. All rights reserved. This tool is provided for educational use; the source code may not be copied, modified or redistributed without written permission. */
 /* NBCC 2025, Equivalent Static Force Procedure (Article 4.1.8.11), checked against NBC 2025 Volume 1, Division B.
    Hazard: NRCan CanadaSHM6 GraphQL service, 2% in 50 years. */
 SCC.codes = SCC.codes || {};

@@ -1,3 +1,4 @@
+/* © 2026 Gaurav Datta, PhD. All rights reserved. This tool is provided for educational use; the source code may not be copied, modified or redistributed without written permission. */
 /* Building elevation sketch, vertical distribution of base shear and a period-based drift estimate. */
 SCC.building = {};
 

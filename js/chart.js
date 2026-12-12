@@ -1,3 +1,4 @@
+/* © 2026 Gaurav Datta, PhD. All rights reserved. This tool is provided for educational use; the source code may not be copied, modified or redistributed without written permission. */
 /* SVG line chart with an HTML legend (click to hide a series), open axes,
    a shape-coded marker at each code's design period, and a hover cursor with a period label. No dependencies. */
 SCC.chart = function (host, opt) {

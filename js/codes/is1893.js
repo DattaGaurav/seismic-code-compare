@@ -1,3 +1,4 @@
+/* © 2026 Gaurav Datta, PhD. All rights reserved. This tool is provided for educational use; the source code may not be copied, modified or redistributed without written permission. */
 /* IS 1893 (Part 1):2016, equivalent static method (Clause 7.6). Checked against the standard: Z (Table 3), Sa/g (6.4.2a),
    (VB)min (Table 7), I (Table 8), R (Table 9), Ta (7.6.2), Annex E zones of the presets, drift limit (7.11.1). */
 SCC.codes = SCC.codes || {};

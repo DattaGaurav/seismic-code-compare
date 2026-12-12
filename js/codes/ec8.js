@@ -1,3 +1,4 @@
+/* © 2026 Gaurav Datta, PhD. All rights reserved. This tool is provided for educational use; the source code may not be copied, modified or redistributed without written permission. */
 /* EN 1998-1:2004 (Eurocode 8), lateral force method (4.3.3.2). Recommended values; national annexes may differ.
    Checked against the standard: Tables 3.1-3.3, Eqs. 3.13-3.16, β, γI (4.2.5), Eqs. 4.5-4.6 and λ, q (Tables 5.1, 6.2, 8.1, αu/α1 of 5.2.2.2), drift (4.4.3.2). */
 SCC.codes = SCC.codes || {};

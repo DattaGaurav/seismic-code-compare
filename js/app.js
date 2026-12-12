@@ -1,3 +1,4 @@
+/* © 2026 Gaurav Datta, PhD. All rights reserved. This tool is provided for educational use; the source code may not be copied, modified or redistributed without written permission. */
 /* Page logic: state, code cards, map, hazard fetches, results, sharing. */
 (function () {
   var U = SCC.util;

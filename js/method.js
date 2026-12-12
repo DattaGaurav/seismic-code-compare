@@ -1,3 +1,4 @@
+/* © 2026 Gaurav Datta, PhD. All rights reserved. This tool is provided for educational use; the source code may not be copied, modified or redistributed without written permission. */
 /* Text of the Method section. Kept apart from the logic so it is easy to edit. */
 SCC.methodHtml = [
 '<p>Each code is applied in its own terms: its own hazard level, site factors, importance factor, period formula, ductility reduction and limits. The comparison is therefore of the <b>design base shear coefficient</b> each code would require for the same building, not of the ground motion alone. Hazard levels differ: NBCC uses 2% in 50 years (2475-year return); ASCE 7-22 uses 2/3 of the risk-targeted MCE<sub>R</sub>; IS 1893 uses the design basis earthquake (Z/2); NZS 1170.5 and Eurocode 8 use a 500-year and a 475-year return period for normal buildings.</p>',

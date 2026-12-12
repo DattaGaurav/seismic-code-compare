@@ -64,3 +64,9 @@ Built by Gaurav Datta, PhD.
 Inspired by the NBCC seismic tools of [Dr. Fawad A. Najam](https://fawadnajam.com/). This is an independent project, not affiliated with or endorsed by Dr. Najam.
 
 Hazard data from [Natural Resources Canada](https://www.earthquakescanada.nrcan.gc.ca/hazard-alea/interpolat/index-en.php) and the [USGS Seismic Design Web Services](https://earthquake.usgs.gov/ws/designmaps/asce7-22.html). Maps by [Leaflet](https://leafletjs.com/) with © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+
+## Copyright
+
+© 2026 Gaurav Datta, PhD. All rights reserved.
+
+This repository has no open-source licence. The website may be viewed and used for educational purposes. The source code may not be copied, modified or redistributed, in whole or in part, without written permission from the author.

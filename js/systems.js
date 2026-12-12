@@ -1,3 +1,4 @@
+/* © 2026 Gaurav Datta, PhD. All rights reserved. This tool is provided for educational use; the source code may not be copied, modified or redistributed without written permission. */
 /* Generic structural systems and how each code classifies them.
    Every value here is a default shown in the code card, where the user can override it.
    Values marked verify:true should be checked against the code before relying on them. */

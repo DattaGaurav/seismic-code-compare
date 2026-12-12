@@ -1,3 +1,4 @@
+/* © 2026 Gaurav Datta, PhD. All rights reserved. This tool is provided for educational use; the source code may not be copied, modified or redistributed without written permission. */
 /* NZS 1170.5:2004 incl. Amendment 1 (2016), equivalent static method (Clause 6.2), ultimate limit state.
    Checked against the standard: Ch (Table 3.1), Z (Table 3.3), Ru (Table 3.5), kμ and Cd (5.2.1.1), Sp (4.4.2), Ft (6.2.1.3), kd (Table 6.1), kdm (Table 7.1), drift limit (7.5.1). */
 SCC.codes = SCC.codes || {};

@@ -1,3 +1,4 @@
+/* © 2026 Gaurav Datta, PhD. All rights reserved. This tool is provided for educational use; the source code may not be copied, modified or redistributed without written permission. */
 /* Shared helpers. Everything hangs off the global SCC namespace so the site runs without a build step. */
 var SCC = window.SCC || {};
 window.SCC = SCC;

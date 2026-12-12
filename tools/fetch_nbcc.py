@@ -1,3 +1,4 @@
+# © 2026 Gaurav Datta, PhD. All rights reserved. This tool is provided for educational use; the source code may not be copied, modified or redistributed without written permission.
 """Build data/nbcc_locations.js: NBCC 2025 hazard (2% in 50 years) for site designations XA to XE
 at a list of Canadian cities, read from the Natural Resources Canada CanadaSHM6 GraphQL service.
 
