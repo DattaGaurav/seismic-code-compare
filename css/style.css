@@ -289,9 +289,10 @@ html.ogcard .stepbar, html.ogcard .foot, html.ogcard #results .headbar, html.ogc
 html.ogcard details.fold, html.ogcard .pager, html.ogcard .chart .legend { display: none !important; }
 html.ogcard main.wrap { padding-top: 14px; }
 html.ogcard .panel { border: 0; box-shadow: none; padding: 0; margin: 0; background: transparent; }
-html.ogcard .summary { margin: 0 0 12px; gap: 12px; }
-html.ogcard .tile { padding: 9px 12px 8px 16px; }
-html.ogcard .tile .v { font-size: 28px; }
+html.ogcard .summary { margin: 0 0 12px; gap: 9px; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+html.ogcard .tile { padding: 8px 8px 7px 13px; }
+html.ogcard .tile .k { font-size: 11px; white-space: nowrap; }
+html.ogcard .tile .v { font-size: 24px; }
 html.ogcard .tile .s { display: none; }
 html.ogcard .charts { gap: 16px; }
 html.ogcard .charts figure { padding: 6px 10px 2px; }
