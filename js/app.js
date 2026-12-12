@@ -24,7 +24,8 @@
       d: Math.max(1, parseFloat(document.getElementById('dplan').value) || 40),
       vs: Math.max(100, parseFloat(document.getElementById('vs30').value) || 450),
       Tan: tan > 0 ? tan : null,
-      xaxis: document.getElementById('xaxis').value
+      xaxis: document.getElementById('xaxis').value,
+      Wkn: parseFloat(document.getElementById('wkn').value) > 0 ? parseFloat(document.getElementById('wkn').value) : null
     };
   }
 
@@ -195,7 +196,54 @@
     renderSummary(R);
     renderCharts(R);
     renderDetails(R);
+    renderBuilding(R);
     writeUrl();
+  }
+
+  function csFor(id) { return state.c[/^nbcc/.test(id) ? 'nbcc' : id]; }
+
+  function renderBuilding(R) {
+    var ok = R.filter(function (r) { return !r.missing; });
+    var sel = document.getElementById('elevCode');
+    var keep = state.elevCode || sel.value;
+    sel.innerHTML = '';
+    ok.forEach(function (r) { sel.appendChild(U.el('option', { value: r.id }, U.esc(TILE_NAME[r.id]))); });
+    if (ok.some(function (r) { return r.id === keep; })) sel.value = keep;
+    var r = ok.filter(function (x) { return x.id === sel.value; })[0];
+    var b = state.b;
+    SCC.building.draw(document.getElementById('elevation'), b, b.sys,
+      r ? SCC.building.distribute(r.id, r.T, b.N, b.hn) : null, r ? r.color : '#333', r ? TILE_NAME[r.id] : '');
+
+    // storey force table
+    var host = document.getElementById('storeys');
+    if (!ok.length) { host.innerHTML = ''; document.getElementById('drifts').innerHTML = ''; return; }
+    var D = ok.map(function (x) { return SCC.building.distribute(x.id, x.T, b.N, b.hn); });
+    var unit = b.Wkn ? 'kN' : '% of W';
+    function val(x, k, f) { var v = f * x.VW; return b.Wkn ? (v * b.Wkn).toFixed(1) : (v * 100).toFixed(2); }
+    var h = ['<table class="dt"><thead><tr><th>Level</th><th>Height (m)</th>'];
+    ok.forEach(function (x) { h.push('<th>' + U.esc(TILE_NAME[x.id]) + '<br><small>Fx, ' + unit + '</small></th>'); });
+    h.push('</tr></thead><tbody>');
+    for (var k = b.N - 1; k >= 0; k--) {
+      h.push('<tr><td>' + (k + 1) + (k === b.N - 1 ? ' (roof)' : '') + '</td><td>' + D[0].h[k].toFixed(2) + '</td>');
+      ok.forEach(function (x, i) { h.push('<td>' + val(x, k, D[i].f[k]) + '</td>'); });
+      h.push('</tr>');
+    }
+    h.push('<tr class="key"><td>Base shear V</td><td></td>');
+    ok.forEach(function (x) { h.push('<td>' + (b.Wkn ? (x.VW * b.Wkn).toFixed(1) : (x.VW * 100).toFixed(2)) + '</td>'); });
+    h.push('</tr></tbody></table><ul class="notes">');
+    ok.forEach(function (x, i) { h.push('<li><b>' + U.esc(TILE_NAME[x.id]) + ':</b> ' + U.esc(D[i].note) + '</li>'); });
+    h.push('<li>Equal storey heights and equal storey weights are assumed.</li></ul>');
+    host.innerHTML = h.join('');
+
+    // drift table
+    var g = ['<table class="dt"><thead><tr><th>Code</th><th>Roof displacement, elastic (mm)</th><th>Elastic drift ratio θe</th><th>Amplification</th><th>Design drift ratio</th><th>Limit</th><th>Check</th><th style="text-align:left">Clause</th></tr></thead><tbody>'];
+    ok.forEach(function (x) {
+      var d = SCC.building.drift(x, b, csFor(x.id));
+      if (!d) return;
+      g.push('<tr><td>' + U.esc(TILE_NAME[x.id]) + '</td><td>' + (d.roof * 1000).toFixed(1) + '</td><td>' + (d.thetaE * 100).toFixed(3) + '%</td><td>' + d.amp.toFixed(2) + ' <small>(' + U.esc(d.ampTxt) + ')</small></td><td>' + (d.design * 100).toFixed(3) + '%</td><td>' + (d.limit * 100).toFixed(2) + '%</td><td class="' + (d.ok ? 'good' : 'bad') + '">' + (d.ok ? 'within limit' : 'exceeds') + '</td><td class="ref">' + U.esc(d.ref) + '</td></tr>');
+    });
+    g.push('</tbody></table><ul class="notes"><li>IS 1893 limits the drift under the design (reduced) forces to 0.4%, without amplification. NZS 1170.5 uses the drift modification factor kdm, taken here as 1.5. Eurocode 8 uses the limit for ductile non-structural elements (ν·dr ≤ 0.0075h); 0.005h applies to brittle elements.</li></ul>');
+    document.getElementById('drifts').innerHTML = g.join('');
   }
 
   function renderSummary(R) {
@@ -268,6 +316,9 @@
     p.set('sys', b.sys); p.set('imp', b.imp); p.set('hn', b.hn); p.set('n', b.N); p.set('d', b.d); p.set('vs', b.vs);
     if (b.Tan) p.set('t', b.Tan);
     if (b.xaxis === 'log') p.set('x', 'log');
+    if (b.Wkn) p.set('w', b.Wkn);
+    var ec = document.getElementById('elevCode').value;
+    if (ec) p.set('ev', ec);
     ORDER.forEach(function (k) {
       p.set(k, state.on[k] ? '1' : '0');
       var cs = state.c[k];
@@ -280,7 +331,8 @@
     if (!p.has('sys')) return false;
     function setv(id, v) { if (v !== null) document.getElementById(id).value = v; }
     setv('sys', p.get('sys')); setv('imp', p.get('imp')); setv('hn', p.get('hn')); setv('nst', p.get('n'));
-    setv('dplan', p.get('d')); setv('vs30', p.get('vs')); setv('tan', p.get('t')); setv('xaxis', p.get('x') || 'lin');
+    setv('dplan', p.get('d')); setv('vs30', p.get('vs')); setv('tan', p.get('t')); setv('xaxis', p.get('x') || 'lin'); setv('wkn', p.get('w'));
+    if (p.get('ev')) state.elevCode = p.get('ev');
     readBuilding();
     ORDER.forEach(function (k) {
       state.c[k] = defaults(k);
@@ -333,7 +385,8 @@
   document.getElementById('sys').addEventListener('change', onBuilding('sys'));
   document.getElementById('imp').addEventListener('change', onBuilding('imp'));
   document.getElementById('vs30').addEventListener('change', onBuilding('site'));
-  ['hn', 'nst', 'dplan', 'tan', 'xaxis'].forEach(function (id) {
+  document.getElementById('elevCode').addEventListener('change', function (e) { state.elevCode = e.target.value; renderBuilding(lastResults); writeUrl(); });
+  ['hn', 'nst', 'dplan', 'tan', 'xaxis', 'wkn'].forEach(function (id) {
     document.getElementById(id).addEventListener('change', onBuilding(null));
   });
 

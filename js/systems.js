@@ -49,6 +49,38 @@ SCC.systems = [
     asce: { label: 'Special RC shear walls, building frame', R: 6, Cd: 5, Om: 2.5, Ct: 0.0488, x: 0.75 },
     ec8:  { label: 'RC uncoupled walls, DCH (q = 4.0 x 1.1)', q: 4.4, Ct: 0.05 },
     nzs:  { label: 'Ductile RC walls', mu: 4.0, Ct: 0.05 }
+  },
+  {
+    id: 'dual', name: 'Dual system: RC shear walls with special / ductile moment frames',
+    is:   { label: 'Dual: ductile RC walls with SMRF (Table 9)', R: 5.0, period: 'other' },
+    nbcc: { label: 'Concrete ductile shear walls (NBCC has no separate dual category)', Rd: 3.5, Ro: 1.6, period: 'wall', minS: 4.0 },
+    asce: { label: 'Dual: special RC shear walls with special moment frames (D3)', R: 7, Cd: 5.5, Om: 2.5, Ct: 0.0488, x: 0.75 },
+    ec8:  { label: 'RC dual, frame-equivalent, DCH (q = 4.5 x 1.2)', q: 5.4, Ct: 0.05 },
+    nzs:  { label: 'Ductile dual system', mu: 4.0, Ct: 0.05 }
+  },
+  {
+    id: 'rc-imrf', name: 'Reinforced concrete moment frame (intermediate / moderately ductile)',
+    is:   { label: 'RC OMRF (Table 9)', R: 3.0, period: 'rc-mrf' },
+    nbcc: { label: 'Concrete moderately ductile MRF', Rd: 2.5, Ro: 1.4, period: 'conc-mrf', minS: 2.0 },
+    asce: { label: 'Intermediate RC moment frame (C6)', R: 5, Cd: 4.5, Om: 3, Ct: 0.0466, x: 0.9 },
+    ec8:  { label: 'RC frame, multi-storey multi-bay, DCM (q = 3.0 x 1.3)', q: 3.9, Ct: 0.075 },
+    nzs:  { label: 'Limited ductile RC moment frame', mu: 3.0, Ct: 0.075 }
+  },
+  {
+    id: 'steel-ocbf', name: 'Steel concentrically braced frame (ordinary / limited ductility)',
+    is:   { label: 'Steel ordinary CBF (Table 9)', R: 4.0, period: 'other' },
+    nbcc: { label: 'Steel limited-ductility CBF', Rd: 2.0, Ro: 1.3, period: 'braced', minS: 2.0 },
+    asce: { label: 'Ordinary steel CBF (B3)', R: 3.25, Cd: 3.25, Om: 2, Ct: 0.0488, x: 0.75 },
+    ec8:  { label: 'Steel CBF, diagonal bracing, DCM', q: 4.0, Ct: 0.05 },
+    nzs:  { label: 'Limited ductile steel CBF', mu: 2.0, Ct: 0.05 }
+  },
+  {
+    id: 'timber-sw', name: 'Light wood-frame shear walls',
+    is:   null,
+    nbcc: { label: 'Wood nailed shear walls with wood-based panels', Rd: 3.0, Ro: 1.7, period: 'wall', minS: 4.0 },
+    asce: { label: 'Light-frame wood walls with wood structural panels, bearing wall (A16)', R: 6.5, Cd: 4, Om: 3, Ct: 0.0488, x: 0.75 },
+    ec8:  { label: 'Timber nailed wall panels (check EN 1998-1 Table 8.1)', q: 3.0, Ct: 0.05 },
+    nzs:  { label: 'Light timber framing', mu: 3.0, Ct: 0.05 }
   }
 ];
 

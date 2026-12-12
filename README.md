@@ -5,12 +5,14 @@ A static web page that compares the equivalent static (lateral force) base shear
 | Code | Hazard input |
 |---|---|
 | IS 1893 (Part 1):2016, India | Zone II to V (user entered, presets for a few towns) |
-| NBCC 2020 and NBCC 2025, Canada | NRCan CanadaSHM6 values, 2% in 50 years, site designations XA to XE, for 112 cities |
+| NBCC 2020 and NBCC 2025, Canada | NRCan CanadaSHM6 values, 2% in 50 years, site designations XA to XE, for 198 locations |
 | ASCE 7-22, United States | Read live from the USGS Seismic Design Web Services at any latitude and longitude |
 | NZS 1170.5:2004, New Zealand | Hazard factor Z (user entered, presets for a few towns) |
 | EN 1998-1:2004 (Eurocode 8) | Reference PGA agR from the national annex (user entered) |
 
-For each code the page shows the design-level elastic spectrum, the *V/W* curve against period with the code's lower and upper limits, a clause-by-clause calculation table, CSV export and a shareable link that stores every input.
+For each code the page shows the design-level elastic spectrum, the *V/W* curve against period with the code's lower and upper limits, a clause-by-clause calculation table, the vertical distribution of base shear (in kN if a seismic weight is given), a period-based drift estimate against each code's limit, CSV export and a shareable link that stores every input. An elevation sketch of the chosen system (moment frame, concentric, eccentric or buckling-restrained braces, walls, dual or light timber) shows the storey forces of the selected code.
+
+Ten generic systems are mapped to each code's own factors (R, Rd and Ro, q, μ, period formula). The ASCE 7-22 parts are checked against the standard; see the page's *Method* section for what remains to check in the other codes.
 
 **For teaching and comparison only. Not a design tool.** The *Method, sources and limits* section of the page lists the values still to be checked against each code.
 

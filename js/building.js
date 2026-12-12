@@ -1,0 +1,137 @@
+/* Building elevation sketch, vertical distribution of base shear and a period-based drift estimate. */
+SCC.building = {};
+
+/* ---------- vertical distribution: fraction of base shear V at each level (index 0 = level 1) ---------- */
+SCC.building.distribute = function (id, T, N, hn) {
+  var h = [], w = [], i;
+  for (i = 1; i <= N; i++) { h.push(hn * i / N); w.push(1); } // equal storeys, equal weights
+  function share(p) {
+    var s = 0, f = [];
+    for (i = 0; i < N; i++) s += w[i] * Math.pow(h[i], p);
+    for (i = 0; i < N; i++) f.push(w[i] * Math.pow(h[i], p) / s);
+    return f;
+  }
+  var f, Ft = 0, note;
+  switch (id) {
+    case 'is': // IS 1893:2016, 7.6.3: Qi = VB Wi hi^2 / sum(Wj hj^2)
+      f = share(2); note = 'Qi = VB·Wi·hi² / ΣWj·hj² (7.6.3)'; break;
+    case 'nbcc2020': case 'nbcc2025': // 4.1.8.11.(7)
+      Ft = T > 0.7 ? Math.min(0.07 * T, 0.25) : 0;
+      f = share(1).map(function (x) { return x * (1 - Ft); });
+      f[N - 1] += Ft;
+      note = 'Ft = 0.07TaV ≤ 0.25V (0 if Ta ≤ 0.7 s) at the top; Fx = (V − Ft)·Wx·hx / ΣWi·hi (4.1.8.11.(7))'; break;
+    case 'asce': { // 12.8.3
+      var k = T <= 0.5 ? 1 : T >= 2.5 ? 2 : 1 + (T - 0.5) / 2;
+      f = share(k); note = 'Cvx = wx·hx^k / Σwi·hi^k, k = ' + k.toFixed(2) + ' (12.8.3)'; break;
+    }
+    case 'nzs': // 6.2.1.3
+      Ft = 0.08;
+      f = share(1).map(function (x) { return x * 0.92; });
+      f[N - 1] += Ft;
+      note = 'Ft = 0.08V at the top; Fi = Ft + 0.92V·Wi·hi / ΣWj·hj (6.2.1.3)'; break;
+    default: // ec8, 4.3.3.2.3
+      f = share(1); note = 'Fi = Fb·zi·mi / Σzj·mj (4.3.3.2.3)';
+  }
+  return { h: h, f: f, Ft: Ft, note: note };
+};
+
+/* ---------- drift estimate from period (uniform shear building, linear first mode) ----------
+   Elastic roof displacement under the design forces: u = Γ · (V/W) · g · (T/2π)², Γ = 3N/(2N+1).
+   With a linear mode every storey drifts equally: θe = u / hn. The code then amplifies θe. */
+SCC.building.driftRules = {
+  is:       { amp: function () { return 1; }, ampTxt: '1 (drift under design forces)', limit: function () { return 0.004; }, ref: '7.11.1' },
+  nbcc2020: { amp: function (c) { return (+c.Rd) * (+c.Ro) / (+c.IE); }, ampTxt: 'RdRo/IE', limit: function (c) { return +c.IE >= 1.5 ? 0.01 : +c.IE >= 1.3 ? 0.02 : 0.025; }, ref: '4.1.8.13.(2), (3)' },
+  nbcc2025: { amp: function (c) { return (+c.Rd) * (+c.Ro) / (+c.IE); }, ampTxt: 'RdRo/IE', limit: function (c) { return +c.IE >= 1.5 ? 0.01 : +c.IE >= 1.3 ? 0.02 : 0.025; }, ref: '4.1.8.13.(2), (3)' },
+  asce:     { amp: function (c) { return (+c.Cd || 5) / (+c.Ie); }, ampTxt: 'Cd/Ie', limit: function (c) { return c.rc === 'IV' ? 0.010 : c.rc === 'III' ? 0.015 : 0.020; }, ref: '12.8.6, Table 12.12-1' },
+  nzs:      { amp: function (c) { return (+c.mu) * 1.5; }, ampTxt: 'μ·kdm (kdm ≈ 1.5 assumed)', limit: function () { return 0.025; }, ref: '7.2, 7.5.1' },
+  ec8:      { amp: function (c) { return (+c.q) * 0.5; }, ampTxt: 'q·ν (ν = 0.5)', limit: function () { return 0.0075; }, ref: '4.3.4, 4.4.3.2(b)' }
+};
+SCC.building.drift = function (r, b, cs) {
+  var rule = this.driftRules[r.id];
+  if (!rule) return null;
+  var N = b.N, G = 3 * N / (2 * N + 1);
+  var u = G * r.VW * 9.81 * Math.pow(r.T / (2 * Math.PI), 2); // m
+  var th = u / b.hn, amp = rule.amp(cs), d = th * amp, lim = rule.limit(cs);
+  return { thetaE: th, amp: amp, ampTxt: rule.ampTxt, design: d, limit: lim, ok: d <= lim, ref: rule.ref, roof: u };
+};
+
+/* ---------- elevation sketch ---------- */
+SCC.building.draw = function (host, b, sysId, forces, colour, label) {
+  var W = 400, m = { l: 132, r: 36, t: 42, b: 58 };
+  var N = b.N, aspect = b.hn / b.d;
+  var pw = W - m.l - m.r, phMax = 440;
+  var bw = pw, bh = bw * aspect;
+  if (bh > phMax) { bh = phMax; bw = Math.max(70, bh / aspect); }
+  if (bh < 120) bh = 120; // keep very squat buildings legible
+  var H = m.t + bh + m.b;
+  var x0 = m.l + (pw - bw) / 2, y0 = m.t, yB = m.t + bh;
+  var nb = Math.max(2, Math.min(6, Math.round(b.d / 8)));
+  var bayW = bw / nb, sh = bh / N;
+  var mid = Math.floor(nb / 2); // bay that holds braces or walls
+  var s = [], i, j;
+  s.push('<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Elevation of the building">');
+  // ground
+  s.push('<line x1="' + (x0 - 30) + '" x2="' + (x0 + bw + 30) + '" y1="' + yB + '" y2="' + yB + '" stroke="#1d232b" stroke-width="2"/>');
+  for (i = x0 - 28; i < x0 + bw + 30; i += 10) s.push('<line x1="' + i + '" x2="' + (i - 8) + '" y1="' + yB + '" y2="' + (yB + 8) + '" stroke="#7b8794" stroke-width="1"/>');
+  var isWall = sysId === 'rc-wall' || sysId === 'dual' || sysId === 'timber-sw';
+  var lineC = '#1d232b';
+  // walls (drawn first, under the frame)
+  if (isWall) {
+    var wb = sysId === 'timber-sw' ? [0, nb - 1] : [mid];
+    wb.forEach(function (k) {
+      s.push('<rect x="' + (x0 + k * bayW) + '" y="' + y0 + '" width="' + bayW + '" height="' + bh + '" fill="' + (sysId === 'timber-sw' ? '#e9d8b8' : '#c9d2dc') + '" stroke="none"/>');
+      if (sysId !== 'timber-sw') for (j = 0; j < N; j++) s.push('<line x1="' + (x0 + k * bayW + 4) + '" x2="' + (x0 + (k + 1) * bayW - 4) + '" y1="' + (y0 + j * sh + sh * 0.5) + '" y2="' + (y0 + j * sh + sh * 0.5) + '" stroke="#aab6c3" stroke-width="1" stroke-dasharray="2 3"/>');
+    });
+  }
+  // beams and columns
+  for (j = 0; j <= N; j++) {
+    var y = y0 + j * sh;
+    if (j < N) s.push('<line x1="' + x0 + '" x2="' + (x0 + bw) + '" y1="' + y + '" y2="' + y + '" stroke="' + lineC + '" stroke-width="2.2"/>');
+  }
+  for (i = 0; i <= nb; i++) s.push('<line x1="' + (x0 + i * bayW) + '" x2="' + (x0 + i * bayW) + '" y1="' + y0 + '" y2="' + yB + '" stroke="' + lineC + '" stroke-width="2.6"/>');
+  // lateral system detail
+  var bx = x0 + mid * bayW, bc = '#CF5921';
+  for (j = 0; j < N; j++) {
+    var yt = y0 + j * sh, yb = yt + sh;
+    if (sysId === 'steel-cbf' || sysId === 'steel-ocbf') { // chevron (inverted V)
+      s.push('<path d="M' + bx + ',' + yb + ' L' + (bx + bayW / 2) + ',' + yt + ' L' + (bx + bayW) + ',' + yb + '" fill="none" stroke="' + bc + '" stroke-width="2.4"/>');
+    } else if (sysId === 'steel-ebf') { // V with a link at mid-span
+      var e = bayW * 0.16;
+      s.push('<path d="M' + bx + ',' + yb + ' L' + (bx + bayW / 2 - e / 2) + ',' + yt + ' M' + (bx + bayW / 2 + e / 2) + ',' + yt + ' L' + (bx + bayW) + ',' + yb + '" fill="none" stroke="' + bc + '" stroke-width="2.4"/>');
+      s.push('<line x1="' + (bx + bayW / 2 - e / 2) + '" x2="' + (bx + bayW / 2 + e / 2) + '" y1="' + yt + '" y2="' + yt + '" stroke="#800000" stroke-width="5"/>');
+    } else if (sysId === 'steel-brbf') { // single diagonals, alternating, with casing
+      var d1 = j % 2 ? 'M' + bx + ',' + yb + ' L' + (bx + bayW) + ',' + yt : 'M' + bx + ',' + yt + ' L' + (bx + bayW) + ',' + yb;
+      s.push('<path d="' + d1 + '" fill="none" stroke="#E7B800" stroke-width="7" stroke-linecap="round"/>');
+      s.push('<path d="' + d1 + '" fill="none" stroke="#1d232b" stroke-width="1.4"/>');
+    }
+  }
+  // moment connections as dots for frames
+  if (sysId === 'rc-mrf' || sysId === 'steel-mrf' || sysId === 'rc-imrf' || sysId === 'dual') {
+    for (j = 0; j < N; j++) for (i = 0; i <= nb; i++) s.push('<circle cx="' + (x0 + i * bayW) + '" cy="' + (y0 + j * sh) + '" r="2.8" fill="' + lineC + '"/>');
+  }
+  // supports
+  for (i = 0; i <= nb; i++) s.push('<rect x="' + (x0 + i * bayW - 5) + '" y="' + (yB - 2) + '" width="10" height="4" fill="#1d232b"/>');
+  // dimensions
+  var dx = x0 + bw + 14;
+  s.push('<line x1="' + dx + '" x2="' + dx + '" y1="' + y0 + '" y2="' + yB + '" stroke="#4a5561" stroke-width="1" marker-start="url(#tk)" marker-end="url(#tk)"/>');
+  s.push('<text x="' + (dx + 6) + '" y="' + ((y0 + yB) / 2) + '" font-size="14" fill="#1d232b" transform="rotate(90 ' + (dx + 6) + ' ' + ((y0 + yB) / 2) + ')" text-anchor="middle">hn = ' + b.hn + ' m, ' + N + ' storeys</text>');
+  var dy = yB + 32;
+  s.push('<line x1="' + x0 + '" x2="' + (x0 + bw) + '" y1="' + dy + '" y2="' + dy + '" stroke="#4a5561" stroke-width="1"/>');
+  s.push('<line x1="' + x0 + '" x2="' + x0 + '" y1="' + (dy - 5) + '" y2="' + (dy + 5) + '" stroke="#4a5561"/><line x1="' + (x0 + bw) + '" x2="' + (x0 + bw) + '" y1="' + (dy - 5) + '" y2="' + (dy + 5) + '" stroke="#4a5561"/>');
+  s.push('<text x="' + (x0 + bw / 2) + '" y="' + (dy + 17) + '" font-size="14" fill="#1d232b" text-anchor="middle">d = ' + b.d + ' m, ' + nb + ' bays drawn</text>');
+  // storey forces
+  if (forces) {
+    var fmax = Math.max.apply(null, forces.f);
+    var L = 64;
+    forces.f.forEach(function (fr, k) {
+      var y = yB - (k + 1) * sh, len = 10 + L * fr / fmax;
+      s.push('<line x1="' + (x0 - 6 - len) + '" x2="' + (x0 - 8) + '" y1="' + y + '" y2="' + y + '" stroke="' + colour + '" stroke-width="2.4"/>');
+      s.push('<path d="M' + (x0 - 6) + ',' + y + ' l-8,-4.5 l0,9 z" fill="' + colour + '"/>');
+      if (sh >= 15 || k === N - 1 || k % Math.ceil(15 / sh) === 0) s.push('<text x="' + (x0 - 12 - len) + '" y="' + (y + 4) + '" font-size="14" text-anchor="end" fill="#1d232b">' + (fr * 100).toFixed(1) + '%</text>');
+    });
+    s.push('<text x="' + 4 + '" y="' + (m.t - 24) + '" font-size="14" fill="#4a5561">Storey forces, % of V (' + SCC.util.esc(label) + ')</text>');
+  }
+  s.push('<defs><marker id="tk" markerWidth="10" markerHeight="2" refX="5" refY="1" orient="auto"><rect width="10" height="1.5" fill="#4a5561"/></marker></defs>');
+  s.push('</svg>');
+  host.innerHTML = s.join('');
+};

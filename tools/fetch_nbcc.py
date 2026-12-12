@@ -59,6 +59,38 @@ CITIES = [
     ("NS", "Yarmouth", 43.84, -66.12), ("NS", "Truro", 45.37, -63.28), ("PE", "Charlottetown", 46.24, -63.13),
     ("PE", "Summerside", 46.39, -63.79), ("NL", "St. John's", 47.56, -52.71), ("NL", "Corner Brook", 48.95, -57.95),
     ("NL", "Gander", 48.95, -54.61), ("NL", "Happy Valley-Goose Bay", 53.30, -60.33), ("NL", "Labrador City", 52.94, -66.91),
+    # Added: more of BC and Yukon
+    ("BC", "Coquitlam", 49.28, -122.79), ("BC", "Delta", 49.08, -123.06), ("BC", "Langley", 49.10, -122.66),
+    ("BC", "Maple Ridge", 49.22, -122.60), ("BC", "New Westminster", 49.21, -122.91), ("BC", "West Vancouver", 49.33, -123.16),
+    ("BC", "White Rock", 49.03, -122.80), ("BC", "Mission", 49.13, -122.31), ("BC", "Saanich", 48.48, -123.38),
+    ("BC", "Sidney", 48.65, -123.40), ("BC", "Ladysmith", 48.99, -123.82), ("BC", "Parksville", 49.32, -124.31),
+    ("BC", "Qualicum Beach", 49.35, -124.44), ("BC", "Ucluelet", 48.94, -125.55), ("BC", "Port McNeill", 50.59, -127.09),
+    ("BC", "Gold River", 49.78, -126.05), ("BC", "Powell River", 49.84, -124.52), ("BC", "Sechelt", 49.47, -123.76),
+    ("BC", "Pemberton", 50.32, -122.80), ("BC", "Lillooet", 50.69, -121.94), ("BC", "Merritt", 50.11, -120.79),
+    ("BC", "Princeton", 49.46, -120.51), ("BC", "Osoyoos", 49.03, -119.47), ("BC", "Salmon Arm", 50.70, -119.27),
+    ("BC", "Golden", 51.30, -116.97), ("BC", "Fernie", 49.50, -115.06), ("BC", "Trail", 49.10, -117.71),
+    ("BC", "Castlegar", 49.32, -117.66), ("BC", "Williams Lake", 52.14, -122.14), ("BC", "Quesnel", 52.98, -122.49),
+    ("BC", "100 Mile House", 51.64, -121.29), ("BC", "Kitimat", 54.05, -128.65), ("BC", "Stewart", 55.94, -129.99),
+    ("BC", "Bella Coola", 52.37, -126.75), ("BC", "Sandspit", 53.24, -131.82), ("BC", "Fort Nelson", 58.81, -122.70),
+    ("BC", "Burns Lake", 54.23, -125.76), ("BC", "Mackenzie", 55.34, -123.09), ("YT", "Carmacks", 62.09, -136.29),
+    ("YT", "Beaver Creek", 62.38, -140.88), ("YT", "Burwash Landing", 61.36, -139.00), ("YT", "Faro", 62.23, -133.35),
+    # Added: Quebec and eastern Ontario seismic zones
+    ("QC", "Laval", 45.57, -73.69), ("QC", "Longueuil", 45.53, -73.52), ("QC", "Lévis", 46.80, -71.18),
+    ("QC", "Drummondville", 45.88, -72.48), ("QC", "Saint-Jean-sur-Richelieu", 45.31, -73.26), ("QC", "Granby", 45.40, -72.73),
+    ("QC", "Joliette", 46.02, -73.44), ("QC", "Shawinigan", 46.57, -72.75), ("QC", "Mont-Laurier", 46.55, -75.50),
+    ("QC", "Maniwaki", 46.38, -75.97), ("QC", "Alma", 48.55, -71.65), ("QC", "Baie-Comeau", 49.22, -68.15),
+    ("QC", "Tadoussac", 48.15, -69.72), ("QC", "Matane", 48.85, -67.53), ("QC", "Chibougamau", 49.91, -74.37),
+    ("QC", "Thetford Mines", 46.09, -71.30), ("QC", "Victoriaville", 46.05, -71.96), ("QC", "Montmagny", 46.98, -70.55),
+    ("ON", "Brockville", 44.59, -75.68), ("ON", "Smiths Falls", 44.90, -76.02), ("ON", "Renfrew", 45.47, -76.69),
+    ("ON", "Arnprior", 45.43, -76.35), ("ON", "Peterborough", 44.30, -78.32), ("ON", "Belleville", 44.16, -77.38),
+    ("ON", "St. Catharines", 43.16, -79.24), ("ON", "Guelph", 43.55, -80.25), ("ON", "Oshawa", 43.90, -78.86),
+    ("ON", "Kenora", 49.77, -94.49), ("ON", "Kapuskasing", 49.42, -82.43), ("ON", "Moosonee", 51.27, -80.64),
+    # Added: Atlantic and north
+    ("NB", "Bathurst", 47.62, -65.65), ("NB", "Miramichi", 47.03, -65.50), ("NS", "Kentville", 45.08, -64.50),
+    ("NS", "Antigonish", 45.62, -61.99), ("NL", "Grand Falls-Windsor", 48.94, -55.66), ("NL", "Stephenville", 48.55, -58.58),
+    ("NT", "Hay River", 60.82, -115.80), ("NT", "Tuktoyaktuk", 69.44, -133.03), ("NU", "Pond Inlet", 72.70, -77.96),
+    ("NU", "Grise Fiord", 76.42, -82.90), ("MB", "Flin Flon", 54.77, -101.88), ("SK", "Swift Current", 50.29, -107.79),
+    ("AB", "Pincher Creek", 49.49, -113.95), ("AB", "Hinton", 53.40, -117.57),
 ]
 
 

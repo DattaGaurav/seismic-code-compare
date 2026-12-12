@@ -6,7 +6,7 @@
 <title>Seismic Code Compare: equivalent static base shear across six codes</title>
 <meta name="description" content="Side-by-side design spectra and equivalent static base shear for IS 1893, NBCC 2020 and 2025, ASCE 7-22, NZS 1170.5 and Eurocode 8, with live NRCan and USGS hazard.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 <header class="top">
@@ -14,7 +14,7 @@
     <h1>Seismic Code Compare</h1>
     <p class="lede">One building, six seismic codes. Design spectra and equivalent static base shear coefficient <i>V/W</i> for
       IS 1893 (Part 1):2016, NBCC 2020, NBCC 2025, ASCE 7-22, NZS 1170.5:2004 and EN 1998-1:2004, side by side.
-      US hazard is read live from the USGS at any latitude and longitude; Canadian hazard comes from Natural Resources Canada values for 112 cities, taking the nearest city to the chosen point.</p>
+      US hazard is read live from the USGS at any latitude and longitude; Canadian hazard comes from Natural Resources Canada values for 198 locations, taking the nearest city to the chosen point.</p>
     <nav class="steps">
       <a href="#building"><b>1</b> Building</a>
       <a href="#codes"><b>2</b> Codes and sites</a>
@@ -29,6 +29,7 @@
 <section id="building" class="panel">
   <h2>1. Building</h2>
   <p class="hint">The structure is defined once. Each code maps the generic system, importance and site to its own factors, shown in the code cards below, where any factor can be overridden.</p>
+  <div class="bldgrid">
   <div class="grid4">
     <label>Structural system
       <select id="sys"></select>
@@ -62,12 +63,24 @@
     <label>Spectrum period axis
       <select id="xaxis"><option value="lin">Linear</option><option value="log">Logarithmic</option></select>
     </label>
+    <label>Seismic weight, <i>W</i> (kN)
+      <input id="wkn" type="number" min="0" step="100" placeholder="optional">
+      <small>Gives forces in kN; blank shows them as fractions of <i>W</i>.</small>
+    </label>
+  </div>
+  <figure class="elev">
+    <label class="inline">Storey forces drawn for
+      <select id="elevCode"></select>
+    </label>
+    <div id="elevation"></div>
+    <figcaption><b>Elevation.</b> Schematic of the chosen system with equal storey heights and weights. Arrows show the chosen code's vertical distribution of base shear.</figcaption>
+  </figure>
   </div>
 </section>
 
 <section id="codes" class="panel">
   <h2>2. Codes and sites</h2>
-  <p class="hint">Tick the codes to compare. ASCE 7-22 hazard is fetched live for the latitude and longitude you give, and NBCC hazard is taken from the nearest of 112 tabulated Canadian cities; click <b>Pick on map</b> then click the map. IS 1893, NZS 1170.5 and Eurocode 8 use a zone, a hazard factor or a reference acceleration that you enter (presets are given for a few cities; check them against the code).</p>
+  <p class="hint">Tick the codes to compare. ASCE 7-22 hazard is fetched live for the latitude and longitude you give, and NBCC hazard is taken from the nearest of 198 tabulated Canadian locations; click <b>Pick on map</b> then click the map. IS 1893, NZS 1170.5 and Eurocode 8 use a zone, a hazard factor or a reference acceleration that you enter (presets are given for a few cities; check them against the code).</p>
   <div class="mapbox">
     <div id="map" aria-label="Site map"></div>
     <p class="maphint" id="maphint">Map: click <b>Pick on map</b> on a card to place that code's site.</p>
@@ -88,6 +101,11 @@
       <figcaption><b>Figure 2.</b> Design base shear coefficient <i>V/W</i> that each code would give if the building's period were <i>T</i>, including ductility reduction and the code's lower and upper limits. Markers show the value at each code's design period.</figcaption>
     </figure>
   </div>
+  <h3 class="sub">Storey forces</h3>
+  <div id="storeys" class="details"></div>
+  <h3 class="sub">Drift estimate from the period</h3>
+  <p class="hint" style="font-size:13px">A first check only, not a code drift calculation: the elastic roof displacement under each code's design forces is taken as Γ·(V/W)·g·(T/2π)² for a uniform shear building with a straight-line first mode (Γ = 3N/(2N+1)), so every storey drifts the same. Each code's amplification and limit are then applied. Use drifts from your analysis model for design.</p>
+  <div id="drifts" class="details"></div>
   <div class="tablebar">
     <h3>Calculation details</h3>
     <div>
@@ -111,16 +129,17 @@
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="js/util.js?v=2"></script>
-<script src="js/chart.js?v=2"></script>
-<script src="js/systems.js?v=2"></script>
-<script src="js/codes/is1893.js?v=2"></script>
-<script src="data/nbcc_locations.js?v=2"></script>
-<script src="js/codes/nbcc.js?v=2"></script>
-<script src="js/codes/asce722.js?v=2"></script>
-<script src="js/codes/nzs1170.js?v=2"></script>
-<script src="js/codes/ec8.js?v=2"></script>
-<script src="js/method.js?v=2"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/util.js?v=7"></script>
+<script src="js/chart.js?v=7"></script>
+<script src="js/systems.js?v=7"></script>
+<script src="js/codes/is1893.js?v=7"></script>
+<script src="data/nbcc_locations.js?v=7"></script>
+<script src="js/codes/nbcc.js?v=7"></script>
+<script src="js/codes/asce722.js?v=7"></script>
+<script src="js/codes/nzs1170.js?v=7"></script>
+<script src="js/codes/ec8.js?v=7"></script>
+<script src="js/building.js?v=7"></script>
+<script src="js/method.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>

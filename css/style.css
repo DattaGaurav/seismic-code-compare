@@ -40,6 +40,15 @@ button { font: 600 13px var(--font); padding: 7px 12px; border-radius: 6px; bord
 button:hover { background: #eef2f7; }
 button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 
+.bldgrid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 22px; align-items: start; }
+.bldgrid .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.elev { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: #fcfcfd; }
+.elev label.inline { display: flex; align-items: center; gap: 8px; }
+.elev label.inline select { width: auto; margin: 0; flex: 1; }
+#elevation svg { width: 100%; max-width: 440px; height: auto; display: block; margin: 0 auto; }
+h3.sub { font-size: 16px; margin: 22px 0 6px; }
+table.dt td.bad { color: #a12020; font-weight: 700; }
+table.dt td.good { color: var(--ok); font-weight: 700; }
 .mapbox { position: relative; margin-bottom: 14px; }
 #map { height: 330px; border-radius: 8px; border: 1px solid var(--line); }
 .maphint { margin: 6px 0 0; font-size: 13px; color: var(--mute); }
@@ -105,6 +114,9 @@ table.dt td.txt { text-align: right; }
   .charts { grid-template-columns: 1fr; }
   .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .grid4 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 900px) {
+  .bldgrid { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
   .cards, .charts { grid-template-columns: 1fr; }
