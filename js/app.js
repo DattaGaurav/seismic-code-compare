@@ -265,7 +265,7 @@
     var specSeries = [];
     ok.forEach(function (r) {
       specSeries.push({ name: TILE_NAME[r.id], color: r.color, dash: DASH[r.id], points: r.spec });
-      if (r.specMulti) specSeries.push({ name: 'ASCE 7-22 multi-period', color: r.color, dash: '2 3', width: 1.5, points: r.specMulti });
+      if (r.specMulti) specSeries.push({ name: 'ASCE 7-22 multi-period', color: r.color, dash: '2 3', width: 1.5, sub: true, points: r.specMulti });
     });
     SCC.chart(document.getElementById('chartSpec'), {
       series: specSeries, logx: logx, ylabel: 'Design-level elastic Sa (g)',
