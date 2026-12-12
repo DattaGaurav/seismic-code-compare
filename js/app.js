@@ -403,9 +403,15 @@
   renderCards();
   ORDER.forEach(function (k) { if (SCC.codes[k].latlon) { placeMarker(k); fetchHazard(k); } });
   update();
-  if (map) setTimeout(function () {
+  /* fit the map to the sites once its tab is visible (a hidden map has no size) */
+  var fitted = false;
+  function fitMap() {
+    if (!map || fitted || !map.getContainer().offsetWidth) return;
+    fitted = true;
     map.invalidateSize();
     var pts = Object.keys(markers).map(function (k) { return markers[k].getLatLng(); });
     if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.6), { maxZoom: 5 });
-  }, 250);
+  }
+  window.addEventListener('resize', function () { if (map) setTimeout(function () { map.invalidateSize(); fitMap(); }, 30); });
+  setTimeout(fitMap, 250);
 })();
