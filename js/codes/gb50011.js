@@ -9,10 +9,12 @@ SCC.codes.cn = {
   title: 'GB 50011-2010 (2016 ed.), China',
   color: '#C0392B',
   latlon: false,
+  /* Appendix A (2016 edition), central urban districts: A.0.1, A.0.2, A.0.9, A.0.22, A.0.23, A.0.25, A.0.27 */
   presets: [
-    { name: 'Beijing', v: { I: '8', grp: '2' } }, { name: 'Shanghai', v: { I: '7', grp: '2' } },
-    { name: 'Tianjin', v: { I: '7.5', grp: '2' } }, { name: 'Chongqing', v: { I: '6', grp: '1' } },
-    { name: 'Xi\'an', v: { I: '8', grp: '2' } }, { name: 'Kunming', v: { I: '8.5', grp: '3' } }
+    { name: 'Beijing (A.0.1)', v: { I: '8', grp: '2' } }, { name: 'Tianjin, central districts (A.0.2)', v: { I: '8', grp: '2' } },
+    { name: 'Shanghai (A.0.9)', v: { I: '7', grp: '2' } }, { name: 'Chongqing, central districts (A.0.22)', v: { I: '6', grp: '1' } },
+    { name: 'Chengdu, central districts (A.0.23)', v: { I: '7', grp: '3' } }, { name: 'Kunming, central districts (A.0.25)', v: { I: '8', grp: '3' } },
+    { name: 'Xi\'an (A.0.27)', v: { I: '8', grp: '2' } }
   ],
   /* Table 5.1.4-1 (frequent earthquake) and Table 5.2.5 (λ: T1 < 3.5 s; T1 > 5 s) */
   INT: {

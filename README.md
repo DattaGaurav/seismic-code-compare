@@ -68,6 +68,8 @@ Inspired by the NBCC seismic tools of [Dr. Fawad A. Najam](https://fawadnajam.co
 
 Hazard data from [Natural Resources Canada](https://www.earthquakescanada.nrcan.gc.ca/hazard-alea/interpolat/index-en.php) and the [USGS Seismic Design Web Services](https://earthquake.usgs.gov/ws/designmaps/asce7-22.html). Maps by [Leaflet](https://leafletjs.com/) with © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 
+Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
+
 ## Copyright
 
 © 2026 Gaurav Datta, PhD. All rights reserved.

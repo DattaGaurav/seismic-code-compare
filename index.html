@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seismic Code Compare: equivalent static base shear across eight codes</title>
-<meta name="description" content="Side-by-side design spectra and equivalent static base shear for IS 1893, NBCC 2025, ASCE 7-22, NZS 1170.5 and Eurocode 8, with live NRCan and USGS hazard.">
+<meta name="description" content="Side-by-side design spectra and equivalent static base shear for IS 1893, NBCC 2025, ASCE 7-22, NZS 1170.5, Eurocode 8, TBDY 2018, Japan BSL and GB 50011, with live NRCan and USGS hazard.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <link rel="canonical" href="https://dattagaurav.github.io/seismic-code-compare/">
 <meta property="og:type" content="website">
@@ -23,7 +23,7 @@
 <meta name="twitter:description" content="Design spectra and base shear V/W under IS 1893, NBCC 2025, ASCE 7-22, NZS 1170.5, Eurocode 8, TBDY 2018, Japan BSL and GB 50011, side by side.">
 <meta name="twitter:image" content="https://dattagaurav.github.io/seismic-code-compare/img/og-preview.png">
 <script>if (/[?&]card=1\b/.test(location.search)) document.documentElement.className += ' ogcard';</script>
-<link rel="stylesheet" href="css/style.css?v=25">
+<link rel="stylesheet" href="css/style.css?v=26">
 </head>
 <body>
 <header class="top">
@@ -162,27 +162,27 @@
   <div class="credits">
     <div><h4>Built by</h4><p><b>Gaurav Datta, PhD</b></p></div>
     <div><h4>Inspired by</h4><p>The NBCC seismic tools of <a href="https://fawadnajam.com/">Dr. Fawad A. Najam</a>, whose clear, code-referenced comparisons set the standard this tool aims for. This is an independent project, not affiliated with or endorsed by Dr. Najam.</p></div>
-    <div><h4>Data</h4><p>Canadian hazard: <a href="https://www.earthquakescanada.nrcan.gc.ca/hazard-alea/interpolat/index-en.php">Natural Resources Canada</a>. US hazard: <a href="https://earthquake.usgs.gov/ws/designmaps/asce7-22.html">USGS Seismic Design Web Services</a>. Maps: <a href="https://leafletjs.com/">Leaflet</a> and &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p></div>
+    <div><h4>Data</h4><p>Canadian hazard: <a href="https://www.earthquakescanada.nrcan.gc.ca/hazard-alea/interpolat/index-en.php">Natural Resources Canada</a>. Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. US hazard: <a href="https://earthquake.usgs.gov/ws/designmaps/asce7-22.html">USGS Seismic Design Web Services</a>. Maps: <a href="https://leafletjs.com/">Leaflet</a> and &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p></div>
   </div>
   <p class="copy">&copy; 2026 Gaurav Datta, PhD. All rights reserved. This tool is provided for educational use; the source code may not be copied, modified or redistributed without written permission.</p>
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="js/util.js?v=25"></script>
-<script src="js/chart.js?v=25"></script>
-<script src="js/systems.js?v=25"></script>
-<script src="js/codes/is1893.js?v=25"></script>
-<script src="data/nbcc_locations.js?v=25"></script>
-<script src="js/codes/nbcc.js?v=25"></script>
-<script src="js/codes/asce722.js?v=25"></script>
-<script src="js/codes/nzs1170.js?v=25"></script>
-<script src="js/codes/ec8.js?v=25"></script>
-<script src="js/codes/tbdy.js?v=25"></script>
-<script src="js/codes/japan.js?v=25"></script>
-<script src="js/codes/gb50011.js?v=25"></script>
-<script src="js/building.js?v=25"></script>
-<script src="js/method.js?v=25"></script>
-<script src="js/app.js?v=25"></script>
+<script src="js/util.js?v=26"></script>
+<script src="js/chart.js?v=26"></script>
+<script src="js/systems.js?v=26"></script>
+<script src="js/codes/is1893.js?v=26"></script>
+<script src="data/nbcc_locations.js?v=26"></script>
+<script src="js/codes/nbcc.js?v=26"></script>
+<script src="js/codes/asce722.js?v=26"></script>
+<script src="js/codes/nzs1170.js?v=26"></script>
+<script src="js/codes/ec8.js?v=26"></script>
+<script src="js/codes/tbdy.js?v=26"></script>
+<script src="js/codes/japan.js?v=26"></script>
+<script src="js/codes/gb50011.js?v=26"></script>
+<script src="js/building.js?v=26"></script>
+<script src="js/method.js?v=26"></script>
+<script src="js/app.js?v=26"></script>
 <script>
 (function () {
   var ids = ['building', 'codes', 'results', 'method'];

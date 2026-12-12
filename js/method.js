@@ -12,7 +12,7 @@ SCC.methodHtml = [
 '<tr><td>EN 1998-1:2004</td><td class="ref">Reference PGA agR on ground type A</td><td class="ref">Entered by the user from the national annex map</td></tr>',
 '<tr><td>TBDY 2018</td><td class="ref">SS, S1 at DD-2 (475-year) on reference ground Vs30 = 760 m/s</td><td class="ref">Entered by the user from the AFAD hazard map (tdth.afad.gov.tr)</td></tr>',
 '<tr><td>Japan BSL</td><td class="ref">Zone factor Z (1.0, 0.9, 0.8, 0.7)</td><td class="ref">Entered by the user; presets from the region lists of Notification 1793</td></tr>',
-'<tr><td>GB 50011-2010 (2016)</td><td class="ref">Fortification intensity, design basic acceleration and design earthquake group</td><td class="ref">Entered by the user from Appendix A (or GB 18306); presets for a few cities, to be confirmed</td></tr>',
+'<tr><td>GB 50011-2010 (2016)</td><td class="ref">Fortification intensity, design basic acceleration and design earthquake group</td><td class="ref">Entered by the user from Appendix A; presets for seven cities checked against Appendix A of the 2016 edition (central districts; outer districts differ)</td></tr>',
 '</tbody></table>',
 
 '<h3>Base shear coefficient by code</h3>',
