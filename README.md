@@ -59,7 +59,7 @@ Edit the `CITIES` list in that script to add locations, then run it again. Coord
 
 ## Credits
 
-Built by Gaurav Datta.
+Built by Gaurav Datta, PhD.
 
 Inspired by the NBCC seismic tools of [Dr. Fawad A. Najam](https://fawadnajam.com/). This is an independent project, not affiliated with or endorsed by Dr. Najam.
 
