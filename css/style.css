@@ -272,3 +272,31 @@ details.fold > summary:hover { background: #f8fafc; border-radius: 12px; }
 details.fold > :not(summary) { margin: 0 14px 14px; }
 details.fold .details { border: 0; padding: 0; }
 @media (max-width: 760px) { details.fold > summary small { display: none; } }
+
+/* ---------- Card view (?card=1): the 1200 x 627 social preview image ---------- */
+.cardtag, .cardurl { display: none; }
+html.ogcard, html.ogcard body { width: 1200px; height: 627px; overflow: hidden; background: #fff; }
+html.ogcard .wrap { max-width: 1200px; padding: 0 34px; }
+html.ogcard .top { padding: 24px 0 18px; }
+html.ogcard .top::after { bottom: 6px; opacity: .2; }
+html.ogcard .top h1 { font-size: 40px; margin-bottom: 4px; }
+html.ogcard .top .lede { display: none; }
+html.ogcard .cardtag { display: block; margin: 0; color: #c9d5e3; font-size: 17px; }
+html.ogcard .eyebrow span { font-size: 13px; padding: 3px 11px; }
+html.ogcard .stepbar, html.ogcard .foot, html.ogcard #results .headbar, html.ogcard figcaption,
+html.ogcard details.fold, html.ogcard .pager, html.ogcard .chart .legend { display: none !important; }
+html.ogcard main.wrap { padding-top: 14px; }
+html.ogcard .panel { border: 0; box-shadow: none; padding: 0; margin: 0; background: transparent; }
+html.ogcard .summary { margin: 0 0 12px; gap: 12px; }
+html.ogcard .tile { padding: 9px 12px 8px 16px; }
+html.ogcard .tile .v { font-size: 28px; }
+html.ogcard .tile .s { display: none; }
+html.ogcard .charts { gap: 16px; }
+html.ogcard .charts figure { padding: 6px 10px 2px; }
+html.ogcard .charts figure { display: flex; justify-content: center; }
+html.ogcard .chart { width: auto; }
+html.ogcard .chart .plot { height: 318px; width: 477px; aspect-ratio: auto; }
+html.ogcard .cardurl {
+  display: block; position: fixed; right: 34px; bottom: 12px; margin: 0; z-index: 5;
+  font: 600 13px var(--font); color: var(--navy2); background: #fff; padding: 2px 8px; border-radius: 6px;
+}
