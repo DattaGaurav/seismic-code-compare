@@ -56,3 +56,11 @@ Edit the `CITIES` list in that script to add locations, then run it again. Coord
 - Natural Resources Canada, 2025–2020 National Building Code of Canada Seismic Hazard Tool and its GraphQL API: https://www.earthquakescanada.nrcan.gc.ca/hazard-alea/interpolat/nbc2020-cnb2020-en.php
 - USGS Seismic Design Web Services, ASCE 7-22: https://earthquake.usgs.gov/ws/designmaps/asce7-22.html
 - Map tiles: OpenStreetMap contributors, via Leaflet
+
+## Credits
+
+Built by Gaurav Datta.
+
+Inspired by the NBCC seismic tools of [Dr. Fawad A. Najam](https://fawadnajam.com/). This is an independent project, not affiliated with or endorsed by Dr. Najam.
+
+Hazard data from [Natural Resources Canada](https://www.earthquakescanada.nrcan.gc.ca/hazard-alea/interpolat/index-en.php) and the [USGS Seismic Design Web Services](https://earthquake.usgs.gov/ws/designmaps/asce7-22.html). Maps by [Leaflet](https://leafletjs.com/) with © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
