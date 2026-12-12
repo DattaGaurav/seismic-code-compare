@@ -18,20 +18,20 @@ SCC.chart = function (host, opt) {
 
   var s = [];
   s.push('<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + SCC.util.esc(opt.ylabel) + ' against period">');
-  s.push('<rect x="' + m.l + '" y="' + m.t + '" width="' + pw + '" height="' + ph + '" fill="#fff" stroke="#1d232b" stroke-width="1"/>');
+  s.push('<rect x="' + m.l + '" y="' + m.t + '" width="' + pw + '" height="' + ph + '" fill="#fff" stroke="#c9d2dc" stroke-width="1"/>');
   // y grid and ticks
   var ny = 5;
   for (var i = 0; i <= ny; i++) {
     var yv = ymax * i / ny, yy = Y(yv);
-    if (i > 0 && i < ny) s.push('<line x1="' + m.l + '" x2="' + (m.l + pw) + '" y1="' + yy + '" y2="' + yy + '" stroke="#e6e9ed"/>');
-    s.push('<text x="' + (m.l - 8) + '" y="' + (yy + 4.5) + '" text-anchor="end" font-size="13" fill="#1d232b">' + tickFmt(yv, ymax) + '</text>');
+    if (i > 0 && i < ny) s.push('<line x1="' + m.l + '" x2="' + (m.l + pw) + '" y1="' + yy + '" y2="' + yy + '" stroke="#edf0f4"/>');
+    s.push('<text x="' + (m.l - 8) + '" y="' + (yy + 4.5) + '" text-anchor="end" font-size="12.5" fill="#5b6774">' + tickFmt(yv, ymax) + '</text>');
   }
   // x grid and ticks
   var xt = logx ? [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   xt.forEach(function (xv) {
     var xx = X(xv);
-    if (xv > xmin && xv < xmax) s.push('<line x1="' + xx + '" x2="' + xx + '" y1="' + m.t + '" y2="' + (m.t + ph) + '" stroke="#e6e9ed"/>');
-    s.push('<text x="' + xx + '" y="' + (m.t + ph + 18) + '" text-anchor="middle" font-size="13" fill="#1d232b">' + xv + '</text>');
+    if (xv > xmin && xv < xmax) s.push('<line x1="' + xx + '" x2="' + xx + '" y1="' + m.t + '" y2="' + (m.t + ph) + '" stroke="#edf0f4"/>');
+    s.push('<text x="' + xx + '" y="' + (m.t + ph + 18) + '" text-anchor="middle" font-size="12.5" fill="#5b6774">' + xv + '</text>');
   });
   s.push('<text x="' + (m.l + pw / 2) + '" y="' + (m.t + ph + 40) + '" text-anchor="middle" font-size="14" font-weight="600" fill="#1d232b">Period, T (s)</text>');
   s.push('<text transform="translate(18,' + (m.t + ph / 2) + ') rotate(-90)" text-anchor="middle" font-size="14" font-weight="600" fill="#1d232b">' + SCC.util.esc(opt.ylabel) + '</text>');
