@@ -2,9 +2,9 @@
 (function () {
   var U = SCC.util;
   var ORDER = ['is', 'nbcc', 'asce', 'nzs', 'ec8'];
-  var RESULT_ORDER = ['is', 'nbcc2020', 'nbcc2025', 'asce', 'nzs', 'ec8'];
-  var DASH = { is: '', nbcc2020: '', nbcc2025: '8 4', asce: '', nzs: '4 3', ec8: '10 3 2 3' };
-  var TILE_NAME = { is: 'IS 1893:2016', nbcc2020: 'NBCC 2020', nbcc2025: 'NBCC 2025', asce: 'ASCE 7-22', nzs: 'NZS 1170.5', ec8: 'Eurocode 8' };
+  var RESULT_ORDER = ['is', 'nbcc2025', 'asce', 'nzs', 'ec8'];
+  var DASH = { is: '', nbcc2025: '', asce: '', nzs: '4 3', ec8: '10 3 2 3' };
+  var TILE_NAME = { is: 'IS 1893:2016', nbcc2025: 'NBCC 2025', asce: 'ASCE 7-22', nzs: 'NZS 1170.5', ec8: 'Eurocode 8' };
 
   var state = { b: {}, c: {}, on: {}, hz: {}, err: {}, loading: {} };
   var map = null, markers = {}, pickTarget = null, lastResults = [];

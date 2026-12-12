@@ -1,11 +1,11 @@
 # Seismic Code Compare
 
-A static web page that compares the equivalent static (lateral force) base shear coefficient *V/W* for one building under six seismic codes:
+A static web page that compares the equivalent static (lateral force) base shear coefficient *V/W* for one building under five seismic codes:
 
 | Code | Hazard input |
 |---|---|
 | IS 1893 (Part 1):2016, India | Zone II to V (user entered, presets for a few towns) |
-| NBCC 2020 and NBCC 2025, Canada | NRCan CanadaSHM6 values, 2% in 50 years, site designations XA to XE, for 198 locations |
+| NBCC 2025, Canada | NRCan CanadaSHM6 values, 2% in 50 years, site designations XA to XE, for 198 locations |
 | ASCE 7-22, United States | Read live from the USGS Seismic Design Web Services at any latitude and longitude |
 | NZS 1170.5:2004, New Zealand | Hazard factor Z (user entered, presets for a few towns) |
 | EN 1998-1:2004 (Eurocode 8) | Reference PGA agR from the national annex (user entered) |

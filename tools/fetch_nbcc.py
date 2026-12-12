@@ -1,4 +1,4 @@
-"""Build data/nbcc_locations.js: NBCC 2020 and 2025 hazard (2% in 50 years) for site designations XA to XE
+"""Build data/nbcc_locations.js: NBCC 2025 hazard (2% in 50 years) for site designations XA to XE
 at a list of Canadian cities, read from the Natural Resources Canada CanadaSHM6 GraphQL service.
 
 Why a table: the NRCan service sends two Access-Control-Allow-Origin headers, so browsers refuse its responses
@@ -97,7 +97,7 @@ CITIES = [
 def query(lat, lon):
     at = f"(latitude: {lat}, longitude: {lon})"
     parts = []
-    for ed in ("2020", "2025"):
+    for ed in ("2025",):
         cls = " ".join(f"X{c}: siteDesignationsXs(siteClass: {c}, poe50: [2.0]){{ {FIELDS} }}" for c in "ABCDE")
         parts.append(f"y{ed}: NBC{ed}{at}{{ {cls} }}")
     return "query{ " + " ".join(parts) + " }"
@@ -115,10 +115,10 @@ def main():
     for prov, name, lat, lon in CITIES:
         d = fetch(lat, lon)
         rec = {"prov": prov, "name": name, "lat": lat, "lon": lon}
-        for ed in ("2020", "2025"):
+        for ed in ("2025",):
             rec[ed] = {c: d[f"y{ed}"][f"X{c}"][0] for c in "ABCDE"}
         out.append(rec)
-        print(f"{prov} {name}: 2020 XC Sa(0.2) = {rec['2020']['C']['sa0p2']}, 2025 = {rec['2025']['C']['sa0p2']}")
+        print(f"{prov} {name}: 2025 XC Sa(0.2) = {rec['2025']['C']['sa0p2']}")
         time.sleep(0.3)
     root = Path(__file__).resolve().parent.parent
     (root / "data").mkdir(exist_ok=True)

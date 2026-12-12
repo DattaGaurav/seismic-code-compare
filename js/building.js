@@ -15,7 +15,7 @@ SCC.building.distribute = function (id, T, N, hn) {
   switch (id) {
     case 'is': // IS 1893:2016, 7.6.3: Qi = VB Wi hi^2 / sum(Wj hj^2)
       f = share(2); note = 'Qi = VB·Wi·hi² / ΣWj·hj² (7.6.3)'; break;
-    case 'nbcc2020': case 'nbcc2025': // 4.1.8.11.(7)
+    case 'nbcc2025': // 4.1.8.11.(7)
       Ft = T > 0.7 ? Math.min(0.07 * T, 0.25) : 0;
       f = share(1).map(function (x) { return x * (1 - Ft); });
       f[N - 1] += Ft;
@@ -40,7 +40,6 @@ SCC.building.distribute = function (id, T, N, hn) {
    With a linear mode every storey drifts equally: θe = u / hn. The code then amplifies θe. */
 SCC.building.driftRules = {
   is:       { amp: function () { return 1; }, ampTxt: '1 (drift under design forces)', limit: function () { return 0.004; }, ref: '7.11.1' },
-  nbcc2020: { amp: function (c) { return (+c.Rd) * (+c.Ro) / (+c.IE); }, ampTxt: 'RdRo/IE', limit: function (c) { return +c.IE >= 1.5 ? 0.01 : +c.IE >= 1.3 ? 0.02 : 0.025; }, ref: '4.1.8.13.(2), (3)' },
   nbcc2025: { amp: function (c) { return (+c.Rd) * (+c.Ro) / (+c.IE); }, ampTxt: 'RdRo/IE', limit: function (c) { return +c.IE >= 1.5 ? 0.01 : +c.IE >= 1.3 ? 0.02 : 0.025; }, ref: '4.1.8.13.(2), (3)' },
   asce:     { amp: function (c) { return (+c.Cd || 5) / (+c.Ie); }, ampTxt: 'Cd/Ie', limit: function (c) { return c.rc === 'IV' ? 0.010 : c.rc === 'III' ? 0.015 : 0.020; }, ref: '12.8.6, Table 12.12-1' },
   nzs:      { amp: function (c) { return (+c.mu) * 1.5; }, ampTxt: 'μ·kdm (kdm ≈ 1.5 assumed)', limit: function () { return 0.025; }, ref: '7.2, 7.5.1' },
