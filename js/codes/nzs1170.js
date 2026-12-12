@@ -21,7 +21,8 @@ SCC.codes.nzs = {
       { id: 'Ru', label: 'Return period factor, Ru (Table 3.5), IL' + imp.nzsIL, type: 'number', step: 0.1, value: imp.nzsRu, imp: true },
       { id: 'N', label: 'Near-fault factor, N(T,D) (3.1.6)', type: 'number', step: 0.05, value: 1.0 },
       { id: 'mu', label: 'Structural ductility factor, μ', type: 'number', step: 0.25, value: s.mu, sys: true },
-      { id: 'Ct', label: 'Period estimate T = Ct hn^0.75, Ct', type: 'number', step: 0.005, value: s.Ct, sys: true }
+      { id: 'Ct', label: 'Period estimate T = Ct hn^0.75, Ct', type: 'number', step: 0.005, value: s.Ct, sys: true },
+      { id: 'lam', label: 'CBFs only: brace slenderness (keL/r)√(fy/250) (NZS 3404 12.12.3)', type: 'number', step: 5, value: 80 }
     ];
   },
   /** Spectral shape factor Ch(T), Table 3.1, values outside the brackets (equivalent static method):
@@ -50,6 +51,21 @@ SCC.codes.nzs = {
     if (c === 'E') return (t >= 1.0 || mu < 1.5) ? mu : (mu - 1.5) * t + 1.5;
     return t >= 0.7 ? mu : (mu - 1) * t / 0.7 + 1;
   },
+  /* NZS 3404:Part 1:1997 Tables 12.12.3(1)-(4): Cs for CBFs with braces effective in tension and compression.
+     Rows: [max storeys, Cs for slenderness <= 30, <= 80, <= 120]. Category from mu (Table 12.2.4). */
+  CS: {
+    1: [[1, 1.0, 1.3, 1.6], [3, 1.1, 1.45, 1.75], [5, 1.2, 1.55, 1.9], [8, 1.3, 1.7, 2.1]],
+    2: [[1, 1.0, 1.2, 1.45], [4, 1.1, 1.3, 1.55], [8, 1.15, 1.4, 1.7], [12, 1.25, 1.5, 1.8]],
+    3: [[1, 1.0, 1.05, 1.1], [8, 1.0, 1.1, 1.15], [16, 1.05, 1.1, 1.15], [24, 1.1, 1.15, 1.2]],
+    4: [[16, 1.0, 1.0, 1.0], [32, 1.0, 1.05, 1.1]]
+  },
+  cbfCs: function (mu, N, lam) {
+    var cat = mu > 3 ? 1 : mu > 1.25 ? 2 : mu > 1 ? 3 : 4, rows = this.CS[cat];
+    var col = lam <= 30 ? 1 : lam <= 80 ? 2 : 3, row = null;
+    for (var i = 0; i < rows.length; i++) if (N <= rows[i][0]) { row = rows[i]; break; }
+    var beyond = !row; if (beyond) row = rows[rows.length - 1];
+    return { cat: cat, Cs: row[col], beyond: beyond, maxN: rows[rows.length - 1][0], slender: lam > 120 };
+  },
   Sp: function (mu) { return mu >= 2 ? 0.7 : 1.3 - 0.3 * mu; },
   compute: function (b, cs) {
     var res = { id: 'nzs', name: 'NZS 1170.5', color: this.color, rows: [], notes: [] };
@@ -60,11 +76,12 @@ SCC.codes.nzs = {
     var Sp = this.Sp(mu);
     var cmin = Math.max((Zl / 20 + 0.02) * Ru, 0.03 * Ru); // Eq. 5.2(2), Z limited per 3.1.1
     function C(t) { return self.Ch(t, c) * ZR * N; }
-    function Cd(t) { return Math.max(C(t) * Sp / self.kmu(t, mu, c), cmin); }
+    var isCbf = /cbf/.test(b.sys), cbf = isCbf ? this.cbfCs(mu, b.N, +cs.lam) : null, Cs = cbf ? cbf.Cs : 1;
+    function Cd(t) { return Math.max(C(t) * Sp / self.kmu(t, mu, c), cmin) * Cs; }
     var calc = C(T) * Sp / this.kmu(T, mu, c);
     res.T = T; res.Ta = Ta;
-    res.VW = Math.max(calc, cmin);
-    res.govern = calc >= cmin ? 'calculated' : 'minimum (Eq. 5.2(2))';
+    res.VW = Math.max(calc, cmin) * Cs;
+    res.govern = (calc >= cmin ? 'calculated' : 'minimum (Eq. 5.2(2))') + (Cs > 1 ? ' × Cs' : '');
     res.hazard = 'Z = ' + Z.toFixed(2) + ', Ru = ' + Ru + ' (500-yr basis)';
     res.rows = [
       ['Hazard factor Z; Z·Ru (≤ 0.7)', Z.toFixed(2) + '; ' + ZR.toFixed(3), 'Table 3.3, 3.1.1, 3.1.4'],
@@ -76,8 +93,11 @@ SCC.codes.nzs = {
       ['μ; kμ (T1 ≥ 0.4 s); Sp', mu + '; ' + SCC.util.fmt(this.kmu(T, mu, c), 3) + '; ' + SCC.util.fmt(Sp, 2), '5.2.1.1, 4.4.2'],
       ['Calculated Cd = C Sp/kμ', SCC.util.fmt(calc), 'Eq. 5.2(1)'],
       ['Minimum Cd', SCC.util.fmt(cmin), 'Eq. 5.2(2)'],
-      ['Design V/W = Cd(T1)', SCC.util.fmt(res.VW), '6.2.1']
+      ['Design V/W = Cd(T1)' + (isCbf ? ' × Cs' : ''), SCC.util.fmt(res.VW), isCbf ? '6.2.1; NZS 3404 12.12.3.1' : '6.2.1']
     ];
+    if (isCbf) res.rows.splice(res.rows.length - 1, 0, ['CBF category; brace slenderness; Cs', cbf.cat + '; ' + (+cs.lam) + '; ' + Cs.toFixed(2), 'NZS 3404 Tables 12.2.4, 12.12.3(' + cbf.cat + ')']);
+    if (isCbf && cbf.beyond) res.notes.push('NZS 3404: ' + b.N + ' storeys is beyond Table 12.12.3(' + cbf.cat + ') (up to ' + cbf.maxN + '); the largest Cs is used. Check the height limits of Tables 12.12.4 for stand-alone CBFs.');
+    if (isCbf && cbf.slender) res.notes.push('NZS 3404: brace slenderness above 120 is outside Tables 12.12.3; the ≤ 120 column is used. Tension-only CBFs (12.12.6) are not modelled.');
     if (Z < 0.13) res.notes.push('NZS 1170.5: Z is below 0.13, the minimum outside Northland (0.10 in Northland), Clause 3.1.4.');
     if (Z * Ru > 0.7) res.notes.push('NZS 1170.5: Z·Ru = ' + (Z * Ru).toFixed(2) + ' is limited to 0.7 (3.1.1).');
     res.notes.push(/^rc-|^dual$/.test(b.sys) ? 'NZS 1170.5: μ is the maximum of NZS 3101 Table 2.5 for this system; NZS 3101 2.6.2.3.2(b) can lower it through the material strain limits of the plastic regions.' : 'NZS 1170.5: μ comes from the material Standard (4.3.1.1); for this system the tool\'s default μ has not been checked against it.');
