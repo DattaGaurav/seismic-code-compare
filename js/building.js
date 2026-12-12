@@ -3,7 +3,7 @@
 SCC.building = {};
 
 /* ---------- vertical distribution: fraction of base shear V at each level (index 0 = level 1) ---------- */
-SCC.building.distribute = function (id, T, N, hn) {
+SCC.building.distribute = function (id, T, N, hn, r) {
   var h = [], w = [], i;
   for (i = 1; i <= N; i++) { h.push(hn * i / N); w.push(1); } // equal storeys, equal weights
   function share(p) {
@@ -30,6 +30,25 @@ SCC.building.distribute = function (id, T, N, hn) {
       f = share(1).map(function (x) { return x * 0.92; });
       f[N - 1] += Ft;
       note = 'Ft = 0.08V at the top; Fi = Ft + 0.92V·Wi·hi / ΣWj·hj (6.2.1.3)'; break;
+    case 'tr': // TBDY 2018, Eqs. 4.22, 4.23
+      Ft = Math.min(0.0075 * N, 1);
+      f = share(1).map(function (x) { return x * (1 - Ft); });
+      f[N - 1] += Ft;
+      note = 'ΔFN = 0.0075·N·Vt at the top; Fi = (Vt − ΔFN)·mi·Hi / Σmj·Hj (Eqs. 4.22, 4.23)'; break;
+    case 'jp': { // Notification 1793, Part 3: Qi = Ai·αi·Q1, forces are differences of storey shears
+      var Q = [];
+      for (i = 1; i <= N; i++) { var al = (N - i + 1) / N; Q.push((1 + (1 / Math.sqrt(al) - al) * 2 * T / (1 + 3 * T)) * al); }
+      f = Q.map(function (q, j) { return q - (j + 1 < N ? Q[j + 1] : 0); });
+      note = 'Storey shear Qi = Ci·ΣW above, Ci ∝ Ai, Ai = 1 + (1/√αi − αi)·2T/(1 + 3T) (Notification 1793, Part 3)'; break;
+    }
+    case 'cn': { // GB 50011, Eqs. 5.2.1-2, -3 and Table 5.2.1
+      var Tg = r && r.Tg ? r.Tg : 0.4;
+      Ft = r && r.steelOrRC === false ? 0 : (T > 1.4 * Tg ? 0.08 * T + (Tg <= 0.35 ? 0.07 : Tg <= 0.55 ? 0.01 : -0.02) : 0);
+      Ft = Math.max(0, Ft);
+      f = share(1).map(function (x) { return x * (1 - Ft); });
+      f[N - 1] += Ft;
+      note = 'ΔFn = δn·FEk at the top (Table 5.2.1); Fi = Gi·Hi / ΣGj·Hj · FEk·(1 − δn) (5.2.1)'; break;
+    }
     default: // ec8, 4.3.3.2.3
       f = share(1); note = 'Fi = Fb·zi·mi / Σzj·mj (4.3.3.2.3)';
   }
@@ -44,14 +63,17 @@ SCC.building.driftRules = {
   nbcc2025: { amp: function (c) { return (+c.Rd) * (+c.Ro) / (+c.IE); }, ampTxt: 'RdRo/IE', limit: function (c) { return +c.IE >= 1.5 ? 0.01 : +c.IE >= 1.3 ? 0.02 : 0.025; }, ref: '4.1.8.13.(2), (3)' },
   asce:     { amp: function (c) { return (+c.Cd || 5) / (+c.Ie); }, ampTxt: 'Cd/Ie', limit: function (c) { return c.rc === 'IV' ? 0.010 : c.rc === 'III' ? 0.015 : 0.020; }, ref: '12.8.6, Table 12.12-1' },
   nzs:      { amp: function (c, b) { var kd = [1, 1, 0.97, 0.94, 0.91, 0.88][Math.min(b.N, 6)] || 0.85, h = b.hn, kdm = h < 15 ? 1.2 : h <= 30 ? 1.2 + 0.02 * (h - 15) : 1.5; return kd * (+c.mu) * kdm; }, ampTxt: 'kd·μ·kdm', limit: function () { return 0.025; }, ref: '6.2.3, 7.2.1.1, 7.3.1.1, 7.5.1' },
-  ec8:      { amp: function (c) { return (+c.q) * (+c.gI > 1 ? 0.4 : 0.5); }, ampTxt: 'q·ν (ν = 0.5, or 0.4 for classes III, IV)', limit: function () { return 0.0075; }, ref: '4.3.4, 4.4.3.2(1)(b), (2)' }
+  ec8:      { amp: function (c) { return (+c.q) * (+c.gI > 1 ? 0.4 : 0.5); }, ampTxt: 'q·ν (ν = 0.5, or 0.4 for classes III, IV)', limit: function () { return 0.0075; }, ref: '4.3.4, 4.4.3.2(1)(b), (2)' },
+  tr:       { amp: function (c) { return (+c.R) / (+c.I) * (+c.lam); }, ampTxt: 'λ·R/I', limit: function (c, b) { return 0.008 * (/^steel/.test(b.sys) ? 0.5 : 1); }, ref: 'Eqs. 4.33, 4.34a (κ = 0.5 steel, 1 RC)' },
+  jp:       { amp: function (c) { return c.level === 'a' ? 1 : 0.2 / ((+c.Ds) * (+c.Fes)); }, ampTxt: 'scaled to Co = 0.2 forces', limit: function () { return 1 / 200; }, ref: 'EO Art. 82-2' },
+  cn:       { amp: function (c) { return c.level === 'k' ? 1 : 1 / 1.3; }, ampTxt: '1/γEh: drift under characteristic forces', limit: function (c, b) { var s = SCC.systemById(b.sys).cn; return s ? s.drift : 1 / 250; }, ref: 'Table 5.5.1' }
 };
 SCC.building.drift = function (r, b, cs) {
   var rule = this.driftRules[r.id];
   if (!rule) return null;
   var N = b.N, G = 3 * N / (2 * N + 1);
   var u = G * r.VW * 9.81 * Math.pow(r.T / (2 * Math.PI), 2); // m
-  var th = u / b.hn, amp = rule.amp(cs, b), d = th * amp, lim = rule.limit(cs);
+  var th = u / b.hn, amp = rule.amp(cs, b), d = th * amp, lim = rule.limit(cs, b);
   return { thetaE: th, amp: amp, ampTxt: rule.ampTxt, design: d, limit: lim, ok: d <= lim, ref: rule.ref, roof: u };
 };
 

@@ -1,6 +1,6 @@
 # Seismic Code Compare
 
-A static web page that compares the equivalent static (lateral force) base shear coefficient *V/W* for one building under five seismic codes:
+A static web page that compares the equivalent static (lateral force) base shear coefficient *V/W* for one building under eight seismic codes:
 
 | Code | Hazard input |
 |---|---|
@@ -9,10 +9,13 @@ A static web page that compares the equivalent static (lateral force) base shear
 | ASCE 7-22, United States | Read live from the USGS Seismic Design Web Services at any latitude and longitude |
 | NZS 1170.5:2004, New Zealand | Hazard factor Z (user entered, presets for a few towns) |
 | EN 1998-1:2004 (Eurocode 8) | Reference PGA agR from the national annex (user entered) |
+| TBDY 2018, Turkey | SS and S1 at DD-2 from the AFAD hazard map (user entered) |
+| Building Standard Law, Japan (Notification 1793) | Zone factor Z (user entered, presets for a few cities); ultimate level Ds·Fes·Z·Rt shown by default |
+| GB 50011-2010 (2016 edition), China | Fortification intensity and design earthquake group (user entered, presets for a few cities) |
 
 For each code the page shows the design-level elastic spectrum, the *V/W* curve against period with the code's lower and upper limits, a clause-by-clause calculation table, the vertical distribution of base shear (in kN if a seismic weight is given), a period-based drift estimate against each code's limit, CSV export and a shareable link that stores every input. An elevation sketch of the chosen system (moment frame, concentric, eccentric or buckling-restrained braces, walls, dual or light timber) shows the storey forces of the selected code.
 
-Ten generic systems are mapped to each code's own factors (R, Rd and Ro, q, μ, period formula). All five codes are checked clause by clause against the standards themselves (ASCE 7-22, NBC 2025, NZS 1170.5:2004 with Amendment 1, IS 1893 (Part 1):2016 and EN 1998-1:2004); the page's *Method* section lists what was checked and what the tool simplifies.
+Ten generic systems are mapped to each code's own factors (R, Rd and Ro, q, μ, period formula). All eight codes are checked clause by clause against the standards themselves (ASCE 7-22, NBC 2025, NZS 1170.5:2004 with Amendment 1, IS 1893 (Part 1):2016, EN 1998-1:2004, TBDY 2018, MOC Notification 1793 with the MLIT guide, and GB 50011-2010 (2016 edition)); the page's *Method* section lists what was checked and what the tool simplifies.
 
 **For teaching and comparison only. Not a design tool.** The *Method, sources and limits* section of the page lists what was checked against each code and what the tool simplifies.
 

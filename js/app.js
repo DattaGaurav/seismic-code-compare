@@ -2,10 +2,10 @@
 /* Page logic: state, code cards, map, hazard fetches, results, sharing. */
 (function () {
   var U = SCC.util;
-  var ORDER = ['is', 'nbcc', 'asce', 'nzs', 'ec8'];
-  var RESULT_ORDER = ['is', 'nbcc2025', 'asce', 'nzs', 'ec8'];
-  var DASH = { is: '', nbcc2025: '', asce: '', nzs: '4 3', ec8: '10 3 2 3' };
-  var TILE_NAME = { is: 'IS 1893:2016', nbcc2025: 'NBCC 2025', asce: 'ASCE 7-22', nzs: 'NZS 1170.5', ec8: 'Eurocode 8' };
+  var ORDER = ['is', 'nbcc', 'asce', 'nzs', 'ec8', 'tr', 'jp', 'cn'];
+  var RESULT_ORDER = ['is', 'nbcc2025', 'asce', 'nzs', 'ec8', 'tr', 'jp', 'cn'];
+  var DASH = { is: '', nbcc2025: '', asce: '', nzs: '4 3', ec8: '10 3 2 3', tr: '6 2', jp: '1 3', cn: '8 3 1 3' };
+  var TILE_NAME = { is: 'IS 1893:2016', nbcc2025: 'NBCC 2025', asce: 'ASCE 7-22', nzs: 'NZS 1170.5', ec8: 'Eurocode 8', tr: 'TBDY 2018', jp: 'Japan BSL', cn: 'GB 50011' };
 
   var state = { b: {}, c: {}, on: {}, hz: {}, err: {}, loading: {} };
   var map = null, markers = {}, pickTarget = null, lastResults = [];
@@ -213,12 +213,12 @@
     var r = ok.filter(function (x) { return x.id === sel.value; })[0];
     var b = state.b;
     SCC.building.draw(document.getElementById('elevation'), b, b.sys,
-      r ? SCC.building.distribute(r.id, r.T, b.N, b.hn) : null, r ? r.color : '#333', r ? TILE_NAME[r.id] : '');
+      r ? SCC.building.distribute(r.id, r.T, b.N, b.hn, r) : null, r ? r.color : '#333', r ? TILE_NAME[r.id] : '');
 
     // storey force table
     var host = document.getElementById('storeys');
     if (!ok.length) { host.innerHTML = ''; document.getElementById('drifts').innerHTML = ''; return; }
-    var D = ok.map(function (x) { return SCC.building.distribute(x.id, x.T, b.N, b.hn); });
+    var D = ok.map(function (x) { return SCC.building.distribute(x.id, x.T, b.N, b.hn, x); });
     var unit = b.Wkn ? 'kN' : '% of W';
     function val(x, k, f) { var v = f * x.VW; return b.Wkn ? (v * b.Wkn).toFixed(1) : (v * 100).toFixed(2); }
     var h = ['<table class="dt"><thead><tr><th>Level</th><th>Height (m)</th>'];

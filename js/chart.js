@@ -36,7 +36,11 @@ SCC.chart = function (host, opt) {
   function shape(n, x, y, r, fill, stroke) {
     var a = ' fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.6" stroke-linejoin="round"';
     x = +x.toFixed(1); y = +y.toFixed(1);
-    switch (n % 5) {
+    function poly(k, rot, rr) { var p = []; for (var j = 0; j < k; j++) { var ang = rot + j * 2 * Math.PI / k, q = rr ? (j % 2 ? r * .5 : r * 1.25) : r * 1.15; p.push((x + q * Math.cos(ang)).toFixed(1) + ',' + (y + q * Math.sin(ang)).toFixed(1)); } return '<path d="M' + p.join('L') + 'Z"' + a + '/>'; }
+    switch (n % 8) {
+      case 5: return poly(10, -Math.PI / 2, true);           // star
+      case 6: return poly(6, 0, false);                      // hexagon
+      case 7: return poly(5, -Math.PI / 2, false);           // pentagon
       case 1: return '<rect x="' + (x - r * .85) + '" y="' + (y - r * .85) + '" width="' + (r * 1.7) + '" height="' + (r * 1.7) + '"' + a + '/>';
       case 2: return '<path d="M' + x + ',' + (y - r * 1.2) + 'L' + (x + r * 1.2) + ',' + y + 'L' + x + ',' + (y + r * 1.2) + 'L' + (x - r * 1.2) + ',' + y + 'Z"' + a + '/>';
       case 3: return '<path d="M' + x + ',' + (y - r * 1.15) + 'L' + (x + r * 1.1) + ',' + (y + r * .8) + 'L' + (x - r * 1.1) + ',' + (y + r * .8) + 'Z"' + a + '/>';
