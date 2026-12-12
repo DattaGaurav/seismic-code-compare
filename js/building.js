@@ -42,7 +42,7 @@ SCC.building.driftRules = {
   is:       { amp: function () { return 1; }, ampTxt: '1 (drift under design forces)', limit: function () { return 0.004; }, ref: '7.11.1' },
   nbcc2025: { amp: function (c) { return (+c.Rd) * (+c.Ro) / (+c.IE); }, ampTxt: 'RdRo/IE', limit: function (c) { return +c.IE >= 1.5 ? 0.01 : +c.IE >= 1.3 ? 0.02 : 0.025; }, ref: '4.1.8.13.(2), (3)' },
   asce:     { amp: function (c) { return (+c.Cd || 5) / (+c.Ie); }, ampTxt: 'Cd/Ie', limit: function (c) { return c.rc === 'IV' ? 0.010 : c.rc === 'III' ? 0.015 : 0.020; }, ref: '12.8.6, Table 12.12-1' },
-  nzs:      { amp: function (c) { return (+c.mu) * 1.5; }, ampTxt: 'μ·kdm (kdm ≈ 1.5 assumed)', limit: function () { return 0.025; }, ref: '7.2, 7.5.1' },
+  nzs:      { amp: function (c, b) { var kd = [1, 1, 0.97, 0.94, 0.91, 0.88][Math.min(b.N, 6)] || 0.85, h = b.hn, kdm = h < 15 ? 1.2 : h <= 30 ? 1.2 + 0.02 * (h - 15) : 1.5; return kd * (+c.mu) * kdm; }, ampTxt: 'kd·μ·kdm', limit: function () { return 0.025; }, ref: '6.2.3, 7.2.1.1, 7.3.1.1, 7.5.1' },
   ec8:      { amp: function (c) { return (+c.q) * 0.5; }, ampTxt: 'q·ν (ν = 0.5)', limit: function () { return 0.0075; }, ref: '4.3.4, 4.4.3.2(b)' }
 };
 SCC.building.drift = function (r, b, cs) {
@@ -50,7 +50,7 @@ SCC.building.drift = function (r, b, cs) {
   if (!rule) return null;
   var N = b.N, G = 3 * N / (2 * N + 1);
   var u = G * r.VW * 9.81 * Math.pow(r.T / (2 * Math.PI), 2); // m
-  var th = u / b.hn, amp = rule.amp(cs), d = th * amp, lim = rule.limit(cs);
+  var th = u / b.hn, amp = rule.amp(cs, b), d = th * amp, lim = rule.limit(cs);
   return { thetaE: th, amp: amp, ampTxt: rule.ampTxt, design: d, limit: lim, ok: d <= lim, ref: rule.ref, roof: u };
 };
 

@@ -1,11 +1,12 @@
-/* NZS 1170.5:2004 (with amendments), equivalent static method (Clause 6.2), ultimate limit state. */
+/* NZS 1170.5:2004 incl. Amendment 1 (2016), equivalent static method (Clause 6.2), ultimate limit state.
+   Checked against the standard: Ch (Table 3.1), Z (Table 3.3), Ru (Table 3.5), kμ and Cd (5.2.1.1), Sp (4.4.2), Ft (6.2.1.3), kd (Table 6.1), kdm (Table 7.1), drift limit (7.5.1). */
 SCC.codes = SCC.codes || {};
 SCC.codes.nzs = {
   key: 'nzs',
   title: 'NZS 1170.5:2004, New Zealand',
   color: '#E7B800',
   latlon: false,
-  /* Hazard factor Z, Table 3.3 (a few towns). Check against your copy of the code and its amendments. */
+  /* Hazard factor Z, Table 3.3 (checked). Christchurch: Figure 3.4, not less than 0.30 (3.1.4, Amd 1). */
   presets: [
     { name: 'Auckland', v: { Z: 0.13 } }, { name: 'Hamilton', v: { Z: 0.16 } }, { name: 'Tauranga', v: { Z: 0.20 } },
     { name: 'Rotorua', v: { Z: 0.24 } }, { name: 'Gisborne', v: { Z: 0.36 } }, { name: 'Napier', v: { Z: 0.38 } },
@@ -23,16 +24,15 @@ SCC.codes.nzs = {
       { id: 'Ct', label: 'Period estimate T = Ct hn^0.75, Ct', type: 'number', step: 0.005, value: s.Ct, sys: true }
     ];
   },
-  /** Spectral shape factor Ch(T), Table 3.1, equivalent static method column at T = 0. */
+  /** Spectral shape factor Ch(T), Table 3.1, values outside the brackets (equivalent static method):
+      constant below 0.4 s for classes A, B and C (1.89, 2.36); the bracketed values are for modal and time history analysis. */
   Ch: function (T, c) {
     if (c === 'A' || c === 'B') {
-      if (T < 0.1) return 2.35; if (T < 0.3) return 2.35;
-      if (T < 1.5) return 1.60 * Math.pow(0.5 / T, 0.75);
+      if (T < 1.5) return 1.60 * Math.pow(0.5 / Math.max(T, 0.4), 0.75);
       if (T < 3.0) return 1.05 / T; return 3.15 / (T * T);
     }
     if (c === 'C') {
-      if (T < 0.3) return 2.93;
-      if (T < 1.5) return 2.0 * Math.pow(0.5 / T, 0.75);
+      if (T < 1.5) return 2.0 * Math.pow(0.5 / Math.max(T, 0.4), 0.75);
       if (T < 3.0) return 1.32 / T; return 3.96 / (T * T);
     }
     if (c === 'D') {
@@ -54,11 +54,11 @@ SCC.codes.nzs = {
   compute: function (b, cs) {
     var res = { id: 'nzs', name: 'NZS 1170.5', color: this.color, rows: [], notes: [] };
     var self = this, Z = +cs.Z, Ru = +cs.Ru, N = +cs.N, mu = +cs.mu, c = cs.site;
-    var ZR = Math.min(Z * Ru, 0.7);
+    var ZR = Math.min(Z * Ru, 0.7), Zl = ZR / Ru; // 3.1.1: Z·Ru not more than 0.7
     var Ta = (+cs.Ct) * Math.pow(b.hn, 0.75);
     var T = b.Tan ? b.Tan : Ta;
     var Sp = this.Sp(mu);
-    var cmin = Math.max((Z / 20 + 0.02) * Ru, 0.03 * Ru);
+    var cmin = Math.max((Zl / 20 + 0.02) * Ru, 0.03 * Ru); // Eq. 5.2(2), Z limited per 3.1.1
     function C(t) { return self.Ch(t, c) * ZR * N; }
     function Cd(t) { return Math.max(C(t) * Sp / self.kmu(t, mu, c), cmin); }
     var calc = C(T) * Sp / this.kmu(T, mu, c);
@@ -67,17 +67,20 @@ SCC.codes.nzs = {
     res.govern = calc >= cmin ? 'calculated' : 'minimum (Eq. 5.2(2))';
     res.hazard = 'Z = ' + Z.toFixed(2) + ', Ru = ' + Ru + ' (500-yr basis)';
     res.rows = [
-      ['Hazard factor Z; Z·Ru (≤ 0.7)', Z.toFixed(2) + '; ' + ZR.toFixed(3), 'Table 3.3, 3.1.1'],
+      ['Hazard factor Z; Z·Ru (≤ 0.7)', Z.toFixed(2) + '; ' + ZR.toFixed(3), 'Table 3.3, 3.1.1, 3.1.4'],
       ['Site subsoil class', c, '3.1.3'],
       ['Period estimate, Ct hn^0.75 (s)', SCC.util.fmt(Ta, 3), 'not a code formula'],
       ['Design period, T1 (s)', SCC.util.fmt(T, 3), b.Tan ? 'from analysis' : 'estimate'],
       ['Spectral shape, Ch(T1)', SCC.util.fmt(this.Ch(T, c), 3), 'Table 3.1'],
       ['Elastic C(T1) = Ch Z Ru N', SCC.util.fmt(C(T)), 'Eq. 3.1(1)'],
-      ['μ; kμ; Sp', mu + '; ' + SCC.util.fmt(this.kmu(T, mu, c), 3) + '; ' + SCC.util.fmt(Sp, 2), '5.2.1.1, 4.4'],
+      ['μ; kμ (T1 ≥ 0.4 s); Sp', mu + '; ' + SCC.util.fmt(this.kmu(T, mu, c), 3) + '; ' + SCC.util.fmt(Sp, 2), '5.2.1.1, 4.4.2'],
       ['Calculated Cd = C Sp/kμ', SCC.util.fmt(calc), 'Eq. 5.2(1)'],
       ['Minimum Cd', SCC.util.fmt(cmin), 'Eq. 5.2(2)'],
       ['Design V/W = Cd(T1)', SCC.util.fmt(res.VW), '6.2.1']
     ];
+    if (Z < 0.13) res.notes.push('NZS 1170.5: Z is below 0.13, the minimum outside Northland (0.10 in Northland), Clause 3.1.4.');
+    if (Z * Ru > 0.7) res.notes.push('NZS 1170.5: Z·Ru = ' + (Z * Ru).toFixed(2) + ' is limited to 0.7 (3.1.1).');
+    res.notes.push('NZS 1170.5: μ comes from the material Standard (4.3.1.1, e.g. NZS 3101, NZS 3404); the tool\'s default μ per system is typical, not checked.');
     if (!b.Tan) res.notes.push('NZS 1170.5 takes T1 from analysis (Rayleigh method, 4.1.2.1). The estimate Ct·hn^0.75 is only a placeholder: enter an analysis period for a real comparison.');
     var Ts = SCC.util.periods();
     res.spec = Ts.map(function (t) { return [t, C(t)]; });
