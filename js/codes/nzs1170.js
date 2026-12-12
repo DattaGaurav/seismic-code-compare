@@ -80,7 +80,7 @@ SCC.codes.nzs = {
     ];
     if (Z < 0.13) res.notes.push('NZS 1170.5: Z is below 0.13, the minimum outside Northland (0.10 in Northland), Clause 3.1.4.');
     if (Z * Ru > 0.7) res.notes.push('NZS 1170.5: Z·Ru = ' + (Z * Ru).toFixed(2) + ' is limited to 0.7 (3.1.1).');
-    res.notes.push('NZS 1170.5: μ comes from the material Standard (4.3.1.1, e.g. NZS 3101, NZS 3404); the tool\'s default μ per system is typical, not checked.');
+    res.notes.push(/^rc-|^dual$/.test(b.sys) ? 'NZS 1170.5: μ is the maximum of NZS 3101 Table 2.5 for this system; NZS 3101 2.6.2.3.2(b) can lower it through the material strain limits of the plastic regions.' : 'NZS 1170.5: μ comes from the material Standard (4.3.1.1); for this system the tool\'s default μ has not been checked against it.');
     if (!b.Tan) res.notes.push('NZS 1170.5 takes T1 from analysis (Rayleigh method, 4.1.2.1). The estimate Ct·hn^0.75 is only a placeholder: enter an analysis period for a real comparison.');
     var Ts = SCC.util.periods();
     res.spec = Ts.map(function (t) { return [t, C(t)]; });

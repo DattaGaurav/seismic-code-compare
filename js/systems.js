@@ -8,7 +8,7 @@ SCC.systems = [
     nbcc: { label: 'Concrete ductile MRF', Rd: 4.0, Ro: 1.7, period: 'conc-mrf' },
     asce: { label: 'Special RC moment frame', R: 8, Cd: 5.5, Om: 3, Ct: 0.0466, x: 0.9 },
     ec8:  { label: 'RC frame, multi-storey multi-bay, DCH (q = 4.5 x 1.3)', q: 5.85, Ct: 0.075 },
-    nzs:  { label: 'Ductile RC moment frame', mu: 4.0, Ct: 0.075 }
+    nzs:  { label: 'Ductile RC moment frame (NZS 3101 Table 2.5 maximum)', mu: 6.0, Ct: 0.075 }
   },
   {
     id: 'steel-mrf', name: 'Steel moment frame (special / ductile)',
@@ -16,7 +16,7 @@ SCC.systems = [
     nbcc: { label: 'Steel ductile MRF', Rd: 5.0, Ro: 1.5, period: 'steel-mrf' },
     asce: { label: 'Special steel moment frame', R: 8, Cd: 5.5, Om: 3, Ct: 0.0724, x: 0.8 },
     ec8:  { label: 'Steel MRF, DCH (q = 5 x 1.3)', q: 6.5, Ct: 0.085 },
-    nzs:  { label: 'Ductile steel moment frame', mu: 4.0, Ct: 0.085 }
+    nzs:  { label: 'Ductile steel moment frame (μ not checked: NZS 3404 Part 1:1997 needed)', mu: 4.0, Ct: 0.085 }
   },
   {
     id: 'steel-cbf', name: 'Steel concentrically braced frame (special / moderately ductile)',
@@ -24,7 +24,7 @@ SCC.systems = [
     nbcc: { label: 'Steel moderately ductile CBF', Rd: 3.0, Ro: 1.3, period: 'braced' },
     asce: { label: 'Special steel CBF', R: 6, Cd: 5, Om: 2, Ct: 0.0488, x: 0.75 },
     ec8:  { label: 'Steel CBF, diagonal bracing, DCH', q: 4.0, Ct: 0.05 },
-    nzs:  { label: 'Ductile steel CBF', mu: 3.0, Ct: 0.05 }
+    nzs:  { label: 'Ductile steel CBF (μ not checked: NZS 3404 Part 1:1997 needed)', mu: 3.0, Ct: 0.05 }
   },
   {
     id: 'steel-ebf', name: 'Steel eccentrically braced frame',
@@ -32,7 +32,7 @@ SCC.systems = [
     nbcc: { label: 'Steel ductile EBF', Rd: 4.0, Ro: 1.5, period: 'braced' },
     asce: { label: 'Steel EBF', R: 8, Cd: 4, Om: 2, Ct: 0.0731, x: 0.75 },
     ec8:  { label: 'Steel EBF, DCH (q = 5 x 1.2)', q: 6.0, Ct: 0.075 },
-    nzs:  { label: 'Ductile steel EBF', mu: 4.0, Ct: 0.075 }
+    nzs:  { label: 'Ductile steel EBF (μ not checked: NZS 3404 Part 1:1997 needed)', mu: 4.0, Ct: 0.075 }
   },
   {
     id: 'steel-brbf', name: 'Steel buckling-restrained braced frame',
@@ -40,7 +40,7 @@ SCC.systems = [
     nbcc: { label: 'Steel buckling-restrained braced frame', Rd: 4.0, Ro: 1.2, period: 'braced' },
     asce: { label: 'Buckling-restrained braced frame', R: 8, Cd: 5, Om: 2.5, Ct: 0.0731, x: 0.75 },
     ec8:  null,
-    nzs:  { label: 'BRBF (designer-selected ductility)', mu: 4.0, Ct: 0.075 }
+    nzs:  { label: 'BRBF (no NZ Standard value; designer-selected, not checked)', mu: 4.0, Ct: 0.075 }
   },
   {
     id: 'rc-wall', name: 'Reinforced concrete shear walls (special / ductile)',
@@ -48,7 +48,7 @@ SCC.systems = [
     nbcc: { label: 'Concrete ductile shear walls', Rd: 3.5, Ro: 1.6, period: 'wall' },
     asce: { label: 'Special RC shear walls, building frame', R: 6, Cd: 5, Om: 2.5, Ct: 0.0488, x: 0.75 },
     ec8:  { label: 'RC uncoupled walls, DCH (q = 4.0 x 1.1, kw = 1)', q: 4.4, Ct: 0.05 },
-    nzs:  { label: 'Ductile RC walls', mu: 4.0, Ct: 0.05 }
+    nzs:  { label: 'Ductile RC walls, two or more cantilever walls (NZS 3101 Table 2.5 maximum)', mu: 5.0, Ct: 0.05 }
   },
   {
     id: 'dual', name: 'Dual system: RC shear walls with special / ductile moment frames',
@@ -56,7 +56,7 @@ SCC.systems = [
     nbcc: { label: 'Concrete ductile shear walls; Mv row: wall-frame systems', Rd: 3.5, Ro: 1.6, period: 'wall', mv: 'wall' },
     asce: { label: 'Dual: special RC shear walls with special moment frames (D3)', R: 7, Cd: 5.5, Om: 2.5, Ct: 0.0488, x: 0.75 },
     ec8:  { label: 'RC dual, wall-equivalent, DCH (q = 4.5 x 1.2, kw = 1)', q: 5.4, Ct: 0.05 },
-    nzs:  { label: 'Ductile dual system', mu: 4.0, Ct: 0.05 }
+    nzs:  { label: 'Ductile dual system (NZS 3101 Table 2.5 has no dual row; cantilever walls value used)', mu: 5.0, Ct: 0.05 }
   },
   {
     id: 'rc-imrf', name: 'Reinforced concrete moment frame (intermediate / moderately ductile)',
@@ -64,7 +64,7 @@ SCC.systems = [
     nbcc: { label: 'Concrete moderately ductile MRF', Rd: 2.5, Ro: 1.4, period: 'conc-mrf' },
     asce: { label: 'Intermediate RC moment frame (C6)', R: 5, Cd: 4.5, Om: 3, Ct: 0.0466, x: 0.9 },
     ec8:  { label: 'RC frame, multi-storey multi-bay, DCM (q = 3.0 x 1.3)', q: 3.9, Ct: 0.075 },
-    nzs:  { label: 'Limited ductile RC moment frame', mu: 3.0, Ct: 0.075 }
+    nzs:  { label: 'Limited ductile RC moment frame (NZS 3101 Table 2.5 maximum)', mu: 3.0, Ct: 0.075 }
   },
   {
     id: 'steel-ocbf', name: 'Steel concentrically braced frame (ordinary / limited ductility)',
@@ -72,7 +72,7 @@ SCC.systems = [
     nbcc: { label: 'Steel limited-ductility CBF', Rd: 2.0, Ro: 1.3, period: 'braced' },
     asce: { label: 'Ordinary steel CBF (B3)', R: 3.25, Cd: 3.25, Om: 2, Ct: 0.0488, x: 0.75 },
     ec8:  { label: 'Steel CBF, diagonal bracing, DCM', q: 4.0, Ct: 0.05 },
-    nzs:  { label: 'Limited ductile steel CBF', mu: 2.0, Ct: 0.05 }
+    nzs:  { label: 'Limited ductile steel CBF (μ not checked: NZS 3404 Part 1:1997 needed)', mu: 2.0, Ct: 0.05 }
   },
   {
     id: 'timber-sw', name: 'Light wood-frame shear walls',
@@ -80,7 +80,7 @@ SCC.systems = [
     nbcc: { label: 'Wood nailed shear walls with wood-based panels', Rd: 3.0, Ro: 1.7, period: 'wall' },
     asce: { label: 'Light-frame wood walls with wood structural panels, bearing wall (A16)', R: 6.5, Cd: 4, Om: 3, Ct: 0.0488, x: 0.75 },
     ec8:  { label: 'Timber nailed wall panels with nailed diaphragms, DCH (Table 8.1)', q: 5.0, Ct: 0.05 },
-    nzs:  { label: 'Light timber framing', mu: 3.0, Ct: 0.05 }
+    nzs:  { label: 'Light timber framing (μ not checked: NZS AS 1720.1:2022 or NZS 3603 needed)', mu: 3.0, Ct: 0.05 }
   }
 ];
 
